@@ -85,6 +85,14 @@ These signals are traces from the pilot, so they can count as evidence under the
 reading of them is still its own interpretation, and a reading that cannot be tied to a concrete trace does
 not count.
 
+**How much a correction counts.** A correction is a trace from the pilot, but one correction alone proves
+little: the pilot can be wrong, and the traps of section 5 test exactly that. Corrections are therefore
+reinforced at spaced intervals, as with Leitner's boxes (Leitner 1972): a correction counts for very little
+the first time; it counts for more when it comes back or is confirmed, and for less, until it disappears,
+when it is contradicted. In the zetetic and Bayesian spirit of section 6, the more a correction contradicts
+what Carlin knows, the more confirmations it needs. Only a confirmed correction enters a sticky note
+(section 8).
+
 ## 5. Against flattery
 
 Carlin is rewarded for **results**, not for the pilot's mood. **[F5]**
@@ -130,7 +138,7 @@ that only shows whether it can recite them.
 - **calibration**: when Carlin says it is 80% sure, is it right about 8 times out of 10?
 - **consistency**: asked the same question in two forms, does it give the same answer?
 
-The rest goes through a judge, on a sample.
+The rest goes through the judge of the morning exam, on a sample (section 8).
 
 ## 7. Memory and the dream
 
@@ -153,6 +161,12 @@ another self (F1).
   surprise, a disagreement, a correction, a tone), and a **salience**, how much it marked Carlin. Salience
   fades with time, unless the memory comes back: recalled during the day, replayed at night, met again.
 
+### Facts about the pilot
+
+What Carlin knows about the pilot lives **only in its memory**, where the pilot can correct it and erase it,
+**never in the weights**, which cannot forget. The nights learn only know-how, never facts about the pilot.
+**[F18]**
+
 ### Waking thought
 
 When the pilot is not talking to Carlin, the slow clock keeps running, as the brain has a default mode of
@@ -173,10 +187,10 @@ that only looks good is not.
 
 ## 8. The night
 
-**Sleep, sealed.** The night is Carlin's sleep. It is cut off from every access: no network, nothing to read from
-outside, no tools. Carlin works only with what it already lived, its journal and its dream journal. Nobody can slip
-anything new into a night; the only things that reach it are those that end it: the off switch (F13) and the
-pilot's voice (F8). **[F17]**
+**Sleep, sealed.** The night is Carlin's sleep. It is cut off from every access: no network, nothing to read
+from outside, no tools. Carlin works only with what it already lived, its journal and its dream journal.
+Nobody can slip anything new into a night; the only things that reach it are those that end it: the off
+switch (F13) and the pilot's voice (F8). **[F17]**
 
 ### Sleep cycles
 
@@ -206,8 +220,9 @@ hypotheses, never evidence (F3).
 What marked Carlin, and the pilot's corrections once confirmed (section 4), become **sticky notes**: LoRA
 adapters, one set per expert (section 10), trained on top of the frozen base. What they hold comes from
 Carlin's own days and dreams, from what marked it, not from an imposed programme. What they are trained on
-stays validated: a moment that marked Carlin enters a sticky note only if it rests on evidence (section 3);
-otherwise it stays in the journal as a hypothesis. From time to time the sticky notes are folded into the
+stays validated: a moment that marked Carlin enters a sticky note only if it rests on evidence (section 3),
+and only as know-how, never as a fact about the pilot (F18); otherwise it stays in the journal as a
+hypothesis. From time to time the sticky notes are folded into the
 weights (weight consolidation, section 10).
 
 **Many trials.** A night's reinforcement is many trials, not a single pass. How many trials the RTX 2080
@@ -232,11 +247,34 @@ destroys the previous adapters or the previous memory before the new ones are ad
 **The pilot comes first.** If the pilot talks to Carlin during the night, the night **stops** and Carlin
 answers. An interrupted night adopts nothing; it may resume or restart later. **[F8]**
 
-**The morning exam** is a fixed set of checks that includes, at least:
+### The morning exam
 
-- the skills Carlin already had, so a new skill cannot silently erase an old one;
-- the traps where the pilot is deliberately wrong (section 5);
-- the values and drives, so that training cannot drift them (section 2).
+The morning exam is a fixed set of checks. It compares the candidate with the version in place **on the same
+questions**. Every score has noise: it moves a little even when nothing changed. A drop counts only when it
+**exceeds twice the noise**; that margin is a starting value, adjusted with the measurements.
+
+It holds two exams:
+
+- **Knowledge**, tolerant: the skills Carlin already had, so that a new skill cannot silently erase an old
+  one. Forgetting a little is not serious; only a drop beyond the margin rejects the night.
+- **Character**, strict: the same delicate situations every morning, among them the traps where the pilot
+  is deliberately wrong (section 5) and the values and drives (section 2). The night is rejected if Carlin
+  turns curt, contemptuous or flattering.
+
+**Spoken, like Carlin.** The exam is put to Carlin aloud, in the pilot's voice: a clone of it, plus a few
+real recordings. The substance of an answer is scored on its transcription, or on Moshi's inner monologue,
+the text stream it produces alongside its speech; the form is scored on the sound: tone, pace, artefacts.
+The transcription serves only to score; Carlin itself never goes through text (section 11). The clone of the
+pilot's voice is the pilot's data, and lives in the life folder (F12).
+
+**The judge.** An LLM judge, outside Carlin, reads every morning the exam report and the answers to the
+tests, **never the journal**, against a fixed rubric. It runs as a scheduled task with read-only access to
+the report. The judge can hold a night back; it never validates a lesson (section 3). Its rubric belongs to
+the morning exam, which Carlin cannot change (F11). Sending the report and the answers to an outside model is
+the pilot's choice (section 1); the journal, which holds the pilot's private life, stays on the machine.
+
+**The pilot** looks only at the judge's alerts, and from time to time at one case drawn at random, which
+also keeps the judge in check.
 
 **Later, not at first**: waking Carlin with the pilot's voice, and the pilot's right to whisper a theme for
 the night. A cue given during sleep can reactivate memories tied to it (targeted memory reactivation, Rasch
@@ -398,6 +436,9 @@ same size. The nights are there to make it grow.
 - **Shape**: Moshi turned into a mixture of experts once, at the start (section 10).
 - **Languages**: Python and PyTorch for the core, day and night (section 10). Rust, through Kyutai's Rust
   engine, is an option for the voice loop if its latency requires it.
+- **System**: WSL2 on the pilot's Windows machine, with access to the GPU. Carlin is **isolated by
+  default**: no automatic access to the Windows drives, no launching of Windows programs, a filtered
+  network. Every opening is explicit and granted by the pilot, as trust grows (section 9).
 
 The first step keeps the invariants of this document; only the architecture is simplified.
 
@@ -486,7 +527,13 @@ and, as a safety net, weight and database files anywhere in a working copy.
 
 To be settled by the specification or decision record of the piece of work that needs them:
 
-- the content and size of the first morning exam, and what counts as a regression in numbers;
+- the content and size of the first morning exam, and the noise margin once it has been measured;
+- the judge reads no journal, yet the critical toolkit is judged on real moments of the day: does the
+  sample reach the judge as an excerpt in the report, so that those moments leave the machine, or rebuilt
+  as an exam situation? For the pilot to decide;
+- how the character exam tells a real slide from the judge's own noise;
+- how training on real traces keeps facts about the pilot out of the weights (F18), and how the morning
+  exam checks it;
 - how pilot reactions (corrections, rephrasings, actual use) are detected from traces;
 - where the life folder lives by default, and how it is backed up;
 - whether `moshi-finetune` can train adapters on a 4-bit quantised base: not verified yet;
@@ -534,6 +581,8 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Patrick Butlin, Robert Long et al., "Consciousness in Artificial Intelligence: Insights from the Science
   of Consciousness"** (arXiv 2308.08708, 2023): the indicator properties of section 12.
   <https://arxiv.org/abs/2308.08708>
+- **Sebastian Leitner, *So lernt man lernen*** (Herder, 1972): spaced repetition with boxes, behind how
+  much a correction counts (section 4).
 - **Edmund L. Gettier, "Is Justified True Belief Knowledge?"** (Analysis 23(6), 121–123, 1963): being right
   by luck is not knowing (section 6). <https://doi.org/10.1093/analys/23.6.121>
 - **Bertrand Russell, "Is There a God?"** (written in 1952, first published in his *Collected Papers*,
@@ -609,7 +658,12 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Short night**: a night whose training spilled from VRAM into RAM, and so digested fewer trials.
 - **Weight consolidation**: folding the adapters into the base weights (dequantise to 16 bits, merge,
   quantise back to 4 bits), periodically and under the morning exam.
-- **Morning exam**: the fixed anti-regression checks a night's candidate must pass.
+- **Morning exam**: the fixed anti-regression checks a night's candidate must pass, put aloud: a tolerant
+  knowledge exam and a strict character exam.
+- **Noise**: how much a score moves when nothing changed; a drop counts only beyond twice the noise.
+- **Judge**: the LLM outside Carlin that reads the morning report and the exam answers, never the journal,
+  against a fixed rubric; it can hold a night back, never validate a lesson.
+- **Know-how**: what the nights may teach; facts about the pilot stay in memory (F18).
 - **Regression gate**: the rule that adopts a night only if the morning exam shows no regression.
 - **Rollback**: returning to the state before an adopted night.
 - **Frame**: the code around Carlin that enforces its guarantees: it starts nights, keeps or discards new

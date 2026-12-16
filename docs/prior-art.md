@@ -235,3 +235,8 @@ For the pilot to settle in the specification, if and when the work needs them:
    the pilot could see?
 5. On which operating system does Carlin run first, given that both projects assume Linux for their
    sandboxing and services?
+
+The pilot has settled all five; the answers are in the specification: [the morning
+exam](spec.md#the-morning-exam) for the first and third, [facts about the
+pilot](spec.md#facts-about-the-pilot) for the second, [how much a correction counts](spec.md#4-learning-from-the-pilot-without-ratings) for the
+fourth, and [first step](spec.md#11-first-step) for the fifth.
