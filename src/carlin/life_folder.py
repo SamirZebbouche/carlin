@@ -13,15 +13,13 @@ class LifeFolder:
     root: Path
 
     @property
-    def journal(self) -> Path:
-        return self.root / "memory" / "journal.json"
-
-    @property
-    def dream_journal(self) -> Path:
-        return self.root / "memory" / "dream-journal.json"
+    def versions(self) -> Path:
+        """Each adopted state of Carlin's life: adapters, journal and dream journal."""
+        return self.root / "versions"
 
     @property
     def logs(self) -> Path:
+        """The frame's records of nights; not Carlin's memory."""
         return self.root / "logs"
 
 
@@ -39,6 +37,13 @@ def open_life_folder(path: Path) -> LifeFolder:
     if enclosing_working_copy(root) is not None:
         raise LifeFolderInRepositoryError("the life folder must live outside any Git working copy")
     folder = LifeFolder(root)
-    folder.journal.parent.mkdir(parents=True, exist_ok=True)
+    folder.versions.mkdir(parents=True, exist_ok=True)
     folder.logs.mkdir(parents=True, exist_ok=True)
     return folder
+
+
+def write_atomically(path: Path, text: str) -> None:
+    """Write ``path`` aside first, then swap it in: a crash never leaves half a file."""
+    staged = path.with_name(path.name + ".tmp")
+    staged.write_text(text, encoding="utf-8")
+    staged.replace(path)
