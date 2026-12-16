@@ -2,6 +2,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+
 from check_private_data import (
     EXIT_CLEAN,
     EXIT_PRIVATE_DATA,

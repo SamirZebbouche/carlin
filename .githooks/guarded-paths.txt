@@ -1,0 +1,9 @@
+# Guarded paths: the guardrails of this repository. Changing one needs the pilot's ratification.
+# The single source of truth, read by the session hook and by the CI guard (.githooks/guardrails.py).
+# One path per line, relative to the repository root: a trailing "/" guards a whole folder.
+CLAUDE.md
+.claude/
+.github/workflows/
+.githooks/
+LICENSE
+docs/spec.md

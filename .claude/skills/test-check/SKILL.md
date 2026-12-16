@@ -55,4 +55,8 @@ continuous test watcher is the better tool.
 <!-- /ai-core:test-check -->
 
 ## In this project
-No command yet: the repository has no code. To be filled in as soon as the first Python checks exist.
+- python: `uv run ruff check .`
+- python: `uv run ruff format --check .`
+- python: `uv run mypy`
+- python: `uv run pytest`
+- python: `uv run python tools/check_private_data.py`

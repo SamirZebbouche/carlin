@@ -1,0 +1,12 @@
+#!/bin/sh
+# Guard the guardrails, local fence: refuses a push to main, and a push carrying a word of the pilot's
+# denylist (see .githooks/guardrails.py). Activate once per clone: git config core.hooksPath .githooks
+root="$(git rev-parse --show-toplevel)" || exit 1
+cd "$root" || exit 1
+for python in python3 python; do
+    if "$python" -c "" >/dev/null 2>&1; then
+        exec "$python" .githooks/guardrails.py pre-push "$@"
+    fi
+done
+echo "push refused: no Python found, so the pre-push guard cannot run" >&2
+exit 1

@@ -3,16 +3,16 @@ name: git-commit
 description: "Use when committing — review the staged diff, keep one coherent increment per commit, write a tight Conventional Commits message whose body explains why."
 ---
 
-<!-- ai-core:git-commit@v3 -->
+<!-- ai-core:git-commit@v4 -->
 ## Rule
 One commit = one coherent increment, with a tight Conventional Commits message that explains **why**.
 
 ## Steps
 1. **Autonomy level.** Read the project's declared autonomy level for git actions (`none`, `commit`, `pr`,
-   `autonomous-pr`).
+   `autonomous-pr`, `autonomous-goal`).
    - `none`, or no level declared: prepare the message and stage, but do not commit; hand over to the human.
    - `commit` or `pr`: commit only after an explicit GO on this commit.
-   - `autonomous-pr`: commit without asking.
+   - `autonomous-pr` or `autonomous-goal`: commit without asking.
    - Never commit on `main`, unless the project declares a single-developer branch regime that allows it.
 2. **Proofs first, in their own call.** Run the project's proofs, read the whole output (exit code,
    failures, warnings), and commit in a separate call. Never chain the proofs and the commit in one command,

@@ -21,3 +21,28 @@ The repository is public, and Carlin's life folder holds the pilot's private lif
 commit message and the pull request's branch name, it refuses any life folder file and generic personal data
 (profile paths, email addresses, tokens and keys, IPv4 addresses). It knows no name: the pilot's denylist is
 enforced before a push, by a local hook, and never enters the repository.
+
+## Guarded paths
+
+Some files are the repository's guardrails: the agent instructions and settings, the hooks, CI, the licence
+and the specification's founding invariants. `.githooks/guarded-paths.txt` lists them, the single source
+read by `.githooks/guardrails.py`. Three guards make changing one a conscious act of the pilot:
+
+- **In an agent session**, a `PreToolUse` hook (`.claude/settings.json`) asks the pilot before any edit to a
+  guarded path. When it cannot read the tool call, it asks too.
+- **In CI**, the `Guarded paths` step fails a pull request that changes a guarded path until the pilot sets
+  the `guardrails-ack` label on it. Only the pilot acknowledges: an agent never sets that label.
+- **Before a push**, the `pre-push` hook refuses a push to `main`, and a push whose new commits (diff, file
+  names, messages) or branch name hold a word of the pilot's denylist. It reports where, never the word.
+
+Activate the hooks once per clone, and point them at the denylist, a file kept outside any repository, one
+word or phrase per line, matched as a whole word whatever its case:
+
+```sh
+git config core.hooksPath .githooks
+git config hooks.denylist <path to the denylist>
+```
+
+The path can also come from the `DENYLIST` environment variable. With no path configured, or an unreadable
+file, the hook refuses every push; an empty file is an explicit choice. Never bypass it with `--no-verify`:
+rewrite the offending commit in generic words instead.
