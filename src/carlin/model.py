@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
+from carlin.adapters import Adapters
 from carlin.journal import Label, Memory
 
 
@@ -43,3 +44,11 @@ class Model(ABC):
     @abstractmethod
     def compact(self, context: Sequence[Exchange]) -> list[Recollection]:
         """What Carlin keeps of its working memory, each with a label and a salience."""
+
+    @abstractmethod
+    def train(self, adapters: Adapters, replayed: Sequence[Memory]) -> Adapters:
+        """Candidate sticky notes: ``adapters`` trained on what faithful replay went over."""
+
+    @abstractmethod
+    def activate_freely(self, fragments: Sequence[str], temperature: float, view_seconds: float) -> list[str]:
+        """The traces left by fragments run end to end, at ``temperature``, seeing only ``view_seconds``."""
