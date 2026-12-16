@@ -217,9 +217,22 @@ nights, not designed in advance.
 
 - **Active experts on the GPU**: the experts the router is using sit in the 8 GB of VRAM.
 - **Inactive experts in RAM**: the others wait in the 32 GB of RAM and move to the GPU when they are needed.
+- **Voice experts are pinned on the GPU**: they serve the fast clock, which works in real time: Moshi
+  handles audio in 80 ms frames, so each frame must be processed in less than 80 ms, which leaves no time to
+  fetch an expert from RAM.
+- **Thinking experts can be offloaded to RAM**: they serve the slow clock, which tolerates latency.
 - **Short night**: when a night's training does not fit in VRAM, it spills into RAM. The night still runs,
   more slowly, and digests fewer examples. The **number of examples digested** is measured every night and
   kept in the journals, so short nights show.
+
+### Runtime engine
+
+- **PyTorch, day and night**: the same stack runs Carlin by day and trains it by night, starting from
+  Kyutai's Python code for Moshi and from `moshi-finetune`.
+- **Not Ollama, not llama.cpp**: neither handles Moshi's multi-stream audio, and neither trains.
+- **Expert placement is ours to write**: no existing engine runs a Moshi upcycled into a mixture of
+  experts, so pinning, offloading and moving experts between VRAM and RAM is Carlin's own code.
+- **Kyutai's Rust engine, later**: an option if the fast clock lacks speed under PyTorch.
 
 ### Three horizons of learning
 
@@ -270,7 +283,8 @@ same size. The nights are there to make it grow.
 - **Base model**: **Moshi**, Kyutai's full-duplex speech-to-speech model. Its weights are published under
   CC-BY 4.0, so Kyutai is credited wherever Carlin's weights are described or shared (see References).
 - **Shape**: Moshi turned into a mixture of experts once, at the start (section 8).
-- **Languages**: Python for the core. Rust is an option for the voice loop if its latency requires it.
+- **Languages**: Python and PyTorch for the core, day and night (section 8). Rust, through Kyutai's Rust
+  engine, is an option for the voice loop if its latency requires it.
 
 The first step keeps the invariants of this document; only the architecture is simplified.
 
