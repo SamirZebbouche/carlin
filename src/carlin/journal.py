@@ -5,13 +5,11 @@ fades with time, unless the memory comes back: recalled during the day, replayed
 dream journal holds memories of the same shape.
 """
 
-import json
 import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
-from pathlib import Path
 
 DEFAULT_HALF_LIFE = timedelta(days=7)  # a starting value, to adjust with use
 
@@ -57,8 +55,8 @@ class Journal:
         return sorted(self.memories, key=lambda memory: memory.salience_at(now), reverse=True)[:count]
 
 
-def to_json(memories: Sequence[Memory]) -> str:
-    records = [
+def to_records(memories: Sequence[Memory]) -> list[dict[str, object]]:
+    return [
         {
             "content": memory.content,
             "label": memory.label.value,
@@ -68,34 +66,20 @@ def to_json(memories: Sequence[Memory]) -> str:
         }
         for memory in memories
     ]
-    return json.dumps(records, ensure_ascii=False, indent=1)
 
 
-def from_json(text: str) -> tuple[Memory, ...]:
-    records = json.loads(text)
+def from_records(records: object) -> Journal:
     if not isinstance(records, list):
-        raise ValueError("a journal file holds a list of memories")
-    return tuple(
-        Memory(
-            content=str(record["content"]),
-            label=Label(record["label"]),
-            salience=float(record["salience"]),
-            lived_at=datetime.fromisoformat(record["lived_at"]),
-            came_back_at=datetime.fromisoformat(record["came_back_at"]),
+        raise ValueError("a journal is saved as a list of memories")
+    return Journal(
+        tuple(
+            Memory(
+                content=str(record["content"]),
+                label=Label(record["label"]),
+                salience=float(record["salience"]),
+                lived_at=datetime.fromisoformat(record["lived_at"]),
+                came_back_at=datetime.fromisoformat(record["came_back_at"]),
+            )
+            for record in records
         )
-        for record in records
     )
-
-
-def load_journal(path: Path) -> Journal:
-    """The journal saved at ``path``; an empty one when nothing was saved yet."""
-    if not path.exists():
-        return Journal()
-    return Journal(from_json(path.read_text(encoding="utf-8")))
-
-
-def save_journal(path: Path, journal: Journal) -> None:
-    """Save the journal at ``path``: written aside first, so a crash never leaves half a journal."""
-    staged = path.with_suffix(".tmp")
-    staged.write_text(to_json(journal.memories), encoding="utf-8")
-    staged.replace(path)

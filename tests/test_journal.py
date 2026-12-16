@@ -1,9 +1,8 @@
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
 
-from carlin.journal import Journal, Label, Memory, load_journal, save_journal
+from carlin.journal import Journal, Label, Memory, from_records, to_records
 
 NOON = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)
 WEEK = timedelta(days=7)
@@ -53,13 +52,11 @@ def test_should_list_the_most_salient_memories_first() -> None:
     assert journal.most_salient(NOON, 2) == [fresh, old]
 
 
-def test_should_give_back_the_saved_journal(tmp_path: Path) -> None:
-    path = tmp_path / "journal.json"
+def test_should_give_back_the_journal_from_its_records() -> None:
     journal = Journal().add([memory("un souvenir accentué"), memory("a correction", salience=0.2)])
-    save_journal(path, journal)
-    assert load_journal(path) == journal
-    assert not path.with_suffix(".tmp").exists()
+    assert from_records(to_records(journal.memories)) == journal
 
 
-def test_should_start_an_empty_journal_when_none_was_saved(tmp_path: Path) -> None:
-    assert load_journal(tmp_path / "journal.json") == Journal()
+def test_should_refuse_records_that_are_not_a_list() -> None:
+    with pytest.raises(ValueError, match="list"):
+        from_records({"content": "x"})
