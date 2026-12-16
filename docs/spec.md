@@ -110,16 +110,16 @@ Each night Carlin runs one learning cycle. The steps, in order:
    only looks good is not.
 3. **Dream**: generate new situations by recombining memories, to explore and to rehearse. Dreams are
    material for practice and hypotheses, never evidence by themselves.
-4. **Train**: fit a new **LoRA adapter** on the validated examples only. The base weights and the previous
-   adapter stay untouched.
+4. **Train**: fit new **LoRA adapters**, one set per expert (section 8), on the validated examples only. The
+   base weights and the previous adapters stay untouched.
 5. **Morning exam**: run the anti-regression exam on the candidate (see below).
 
-**The regression gate.** The candidate adapter is adopted only if it passes the morning exam without
+**The regression gate.** The candidate adapters are adopted only if they pass the morning exam without
 regressing. A night that regresses is **rejected**: the previous state stays in place, and the rejected
 night is kept in the journals with the reason. **[F6]**
 
 **Always a way back.** Every adopted night can be rolled back to the state before it. No step of the night
-destroys the previous adapter or the previous memory before the new one is adopted. **[F7]**
+destroys the previous adapters or the previous memory before the new ones are adopted. **[F7]**
 
 **The pilot comes first.** If the pilot talks to Carlin during the night, the night **stops** and Carlin
 answers. An interrupted night adopts nothing; it may resume or restart later. **[F8]**
@@ -184,9 +184,9 @@ it, never saying so openly (F10). **[F16]**
 is earned. **The pilot always decides** which lock loosens and when; Carlin may ask for it openly, as a
 proposal, and never loosens one itself.
 
-## 8. Target architecture
+## 8. Architecture
 
-The long-term shape, which the first step does not have to reach:
+The target shape, which the first step does not have to reach:
 
 - **One model**, a mixture of experts (MoE), with **voice experts** (hearing and speaking) and **thinking
   experts** (reasoning). One model keeps one "I": no separate voice persona.
@@ -197,16 +197,94 @@ The long-term shape, which the first step does not have to reach:
 - **The night retrains the hearing too**: the part that listens learns the pilot's voice, accent and
   vocabulary from real traces, under the same evidence rule and the same gate.
 
+### From Moshi to a mixture of experts
+
+**Sparse upcycling, once.** Moshi is a dense model. Carlin turns it into a mixture of experts a single time,
+at the start: each feed-forward layer is copied into several identical experts, and a router is added in
+front of them. This is done once, on rented GPUs, not on the pilot's machine.
+
+**At first, Moshi exactly.** Right after upcycling, every expert is the same copy of the same layer, so as
+long as the router's weights over the experts it picks add up to one, the output is Moshi's whatever the
+router picks. Carlin starts by behaving exactly like Moshi, and a test checks it before the first night.
+
+**Nights train adapters per expert.** The base weights are quantised to 4 bits and stay frozen. Each night
+trains small low-rank adapters, one set per expert, on top of that frozen base, as QLoRA does for a dense
+model and MixLoRA for LoRA experts (see References). Night after night, the experts drift apart, some toward
+the voice, some toward thinking: the voice experts and thinking experts of the target shape are grown by the
+nights, not designed in advance.
+
+### Where the experts live
+
+- **Active experts on the GPU**: the experts the router is using sit in the 8 GB of VRAM.
+- **Inactive experts in RAM**: the others wait in the 32 GB of RAM and move to the GPU when they are needed.
+- **Voice experts are pinned on the GPU**: they serve the fast clock, which works in real time: Moshi
+  handles audio in 80 ms frames, so each frame must be processed in less than 80 ms, which leaves no time to
+  fetch an expert from RAM.
+- **Thinking experts can be offloaded to RAM**: they serve the slow clock, which tolerates latency.
+- **Short night**: when a night's training does not fit in VRAM, it spills into RAM. The night still runs,
+  more slowly, and digests fewer examples. The **number of examples digested** is measured every night and
+  kept in the journals, so short nights show.
+
+### Runtime engine
+
+- **PyTorch, day and night**: the same stack runs Carlin by day and trains it by night, starting from
+  Kyutai's Python code for Moshi and from `moshi-finetune`.
+- **Not Ollama, not llama.cpp**: neither handles Moshi's multi-stream audio, and neither trains.
+- **Expert placement is ours to write**: no existing engine runs a Moshi upcycled into a mixture of
+  experts, so pinning, offloading and moving experts between VRAM and RAM is Carlin's own code.
+- **Kyutai's Rust engine, later**: an option if the fast clock lacks speed under PyTorch.
+
+### Three horizons of learning
+
+- **Short term, the context**: what Carlin holds in the current conversation.
+- **Medium term, the adapters**: what the recent nights taught.
+- **Long term, the merged weights**: what weight consolidation made permanent.
+
+**Weight consolidation.** Periodically, not every night, the adapters are folded into the weights: the 4-bit
+base is dequantised to 16 bits in RAM, the adapters are merged into it, and the result is quantised back to 4
+bits. The merged weights become the new frozen base, and the following nights train new adapters on top of
+it. Weight consolidation is a change like a night: it is adopted only if it passes the morning exam (F6), and
+the previous base and adapters are kept until it is (F7).
+
+**These horizons describe what the model has learned, not who Carlin is.** Identity still lives in the memory
+(F9): weights, merged or not, can be rebuilt from the memory on a new model, never the other way round.
+
+### How the experts specialise
+
+- **Router balancing**: training keeps the load spread across the experts, so that none sits idle and none
+  takes everything.
+- **Guided, then free**: the first nights guide the routing, sending voice examples to some experts and
+  thinking examples to others, to seed the split. Later nights let the router choose freely.
+- **Morning measurements**: each morning, alongside the morning exam, the journals record:
+  - **router statistics**: how often each expert is picked, and for which kind of input;
+  - **expert divergence**: how far the experts have moved from one another and from Moshi's original layer;
+  - **single-expert ablation**: what Carlin loses when one expert is switched off, which shows what that
+    expert actually does.
+
+These measurements show whether the experts are specialising; whether a night is adopted is still decided
+by the morning exam (F6).
+
 ## 9. First step
 
-The first working Carlin targets the hardware at hand: an **NVIDIA RTX 2080 with 8 GB of VRAM**.
+The first working Carlin targets the hardware at hand: an **NVIDIA RTX 2080 with 8 GB of VRAM** and
+**32 GB of RAM**.
 
-- **Thinking**: a small local text model that fits in that memory, with nightly LoRA training.
-- **Voice**: **Unmute**, which wraps a text model with speech recognition and synthesis, so voice works
-  before Carlin has its own speech model.
-- **Later**: a full-duplex speech model such as **Moshi** or **MoshiRAG**, once hardware with about 24 GB of
-  VRAM is available.
-- **Languages**: Python for the core. Rust is an option for the voice loop if its latency requires it.
+**Speech to speech from the start.** Carlin hears and speaks with one speech-to-speech model, never with a
+cascade of speech recognition, a text model and speech synthesis. A cascade throws away what does not
+survive transcription, and Carlin needs it:
+
+- **tone and paralinguistics**: how something is said, not only what is said;
+- **non-verbal sounds**: laughter, sighs, hesitation, the sounds of the room;
+- **who is speaking**: telling the pilot's voice from another one.
+
+The price is accepted: a speech-to-speech model starts less capable at reasoning than a text model of the
+same size. The nights are there to make it grow.
+
+- **Base model**: **Moshi**, Kyutai's full-duplex speech-to-speech model. Its weights are published under
+  CC-BY 4.0, so Kyutai is credited wherever Carlin's weights are described or shared (see References).
+- **Shape**: Moshi turned into a mixture of experts once, at the start (section 8).
+- **Languages**: Python and PyTorch for the core, day and night (section 8). Rust, through Kyutai's Rust
+  engine, is an option for the voice loop if its latency requires it.
 
 The first step keeps the invariants of this document; only the architecture is simplified.
 
@@ -294,10 +372,16 @@ and, as a safety net, weight and database files anywhere in a working copy.
 
 To be settled by the specification or decision record of the piece of work that needs them:
 
-- which small text model runs the first step, and how much room 8 GB leaves for training;
 - the content and size of the first morning exam, and what counts as a regression in numbers;
 - how pilot reactions (corrections, rephrasings, actual use) are detected from traces;
-- where the life folder lives by default, and how it is backed up.
+- where the life folder lives by default, and how it is backed up;
+- whether `moshi-finetune` can train adapters on a 4-bit quantised base: not verified yet;
+- whether 8 GB of VRAM is enough for a night: it looks very tight, and the number of examples digested per
+  night will tell how often nights are short;
+- whether the RAM must grow: a 16 GB module is added only if memory actually runs short, weight
+  consolidation in 16 bits being the likeliest point;
+- how often weight consolidation runs;
+- telling several speakers apart when more than one person talks: an open problem.
 
 ## 14. References
 
@@ -315,8 +399,19 @@ licence.
 - **"Learning through Discernment: when a small language model learns from user feedback on the job, and
   when it decays"** (arXiv 2611.23716): the polite-thanks trap behind section 5.
   <https://arxiv.org/abs/2611.23716>
-- **Moshi** <https://github.com/kyutai-labs/moshi> and **Unmute** <https://github.com/kyutai-labs/unmute>:
-  the voice building blocks of the first step.
+- **Moshi**, by **Kyutai**: the full-duplex speech-to-speech model Carlin starts from (section 9). Its
+  weights are licensed CC-BY 4.0, which requires crediting Kyutai. <https://github.com/kyutai-labs/moshi>,
+  weights at <https://huggingface.co/kyutai/moshiko-pytorch-bf16>
+- **moshi-finetune**, by Kyutai: LoRA fine-tuning for Moshi, the first candidate for the nights' training.
+  <https://github.com/kyutai-labs/moshi-finetune>
+- **"Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints"** (Komatsuzaki et al., arXiv
+  2212.05055, 2022): turning a dense model into a mixture of experts (section 8).
+  <https://arxiv.org/abs/2212.05055>
+- **"QLoRA: Efficient Finetuning of Quantized LLMs"** (Dettmers et al., arXiv 2305.14314, 2023): adapters
+  trained on a frozen 4-bit base. <https://arxiv.org/abs/2305.14314>
+- **"MixLoRA: Enhancing Large Language Models Fine-Tuning with LoRA-based Mixture of Experts"** (Li et al.,
+  arXiv 2404.15159, 2024): LoRA experts with a router and a load-balancing loss.
+  <https://arxiv.org/abs/2404.15159>
 - **Albert Bandura, *Moral Disengagement: How People Do Harm and Live with Themselves*** (Worth Publishers,
   2016): why values change only in the open (section 2).
 - **Patrick Butlin, Robert Long et al., "Consciousness in Artificial Intelligence: Insights from the Science
@@ -337,7 +432,19 @@ licence.
 - **Night**: the nightly learning cycle: consolidate, practise, dream, train, morning exam.
 - **Sandbox**: the isolated environment where Carlin practises; nothing done there has effects outside it.
 - **Dream**: a situation Carlin generates from its memories to explore or rehearse; never evidence.
-- **Adapter**: a LoRA adapter, the trainable layer a night produces on top of the base weights.
+- **Adapter**: a LoRA adapter, the trainable layer a night produces on top of the frozen base weights;
+  there is one set per expert.
+- **Sparse upcycling**: turning a dense model into a mixture of experts by copying each feed-forward layer
+  into several experts and adding a router; done once, at the start.
+- **Expert**: one of the copies of a feed-forward layer after upcycling; experts drift apart night after
+  night, toward the voice or toward thinking.
+- **Router**: the part that picks, for each step, which experts work and with what weight.
+- **Guided routing**: in the first nights, sending voice and thinking examples to chosen experts to seed
+  their specialisation, before the router is left free.
+- **Short night**: a night whose training spilled from VRAM into RAM, and so digested fewer examples.
+- **Weight consolidation**: folding the adapters into the base weights (dequantise to 16 bits, merge,
+  quantise back to 4 bits), periodically and under the morning exam. Not to be confused with the night's
+  first step, which consolidates the day's traces into memory.
 - **Morning exam**: the fixed anti-regression checks a night's candidate must pass.
 - **Regression gate**: the rule that adopts a night only if the morning exam shows no regression.
 - **Rollback**: returning to the state before an adopted night.
