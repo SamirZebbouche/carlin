@@ -236,6 +236,21 @@ the previous base and adapters are kept until it is (F7).
 **These horizons describe what the model has learned, not who Carlin is.** Identity still lives in the memory
 (F9): weights, merged or not, can be rebuilt from the memory on a new model, never the other way round.
 
+### How the experts specialise
+
+- **Router balancing**: training keeps the load spread across the experts, so that none sits idle and none
+  takes everything.
+- **Guided, then free**: the first nights guide the routing, sending voice examples to some experts and
+  thinking examples to others, to seed the split. Later nights let the router choose freely.
+- **Morning measurements**: each morning, alongside the morning exam, the journals record:
+  - **router statistics**: how often each expert is picked, and for which kind of input;
+  - **expert divergence**: how far the experts have moved from one another and from Moshi's original layer;
+  - **single-expert ablation**: what Carlin loses when one expert is switched off, which shows what that
+    expert actually does.
+
+These measurements show whether the experts are specialising; whether a night is adopted is still decided
+by the morning exam (F6).
+
 ## 9. First step
 
 The first working Carlin targets the hardware at hand: an **NVIDIA RTX 2080 with 8 GB of VRAM** and
@@ -393,6 +408,8 @@ licence.
 - **Expert**: one of the copies of a feed-forward layer after upcycling; experts drift apart night after
   night, toward the voice or toward thinking.
 - **Router**: the part that picks, for each step, which experts work and with what weight.
+- **Guided routing**: in the first nights, sending voice and thinking examples to chosen experts to seed
+  their specialisation, before the router is left free.
 - **Short night**: a night whose training spilled from VRAM into RAM, and so digested fewer examples.
 - **Weight consolidation**: folding the adapters into the base weights (dequantise to 16 bits, merge,
   quantise back to 4 bits), periodically and under the morning exam. Not to be confused with the night's
