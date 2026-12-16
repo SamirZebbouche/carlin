@@ -52,3 +52,7 @@ class Model(ABC):
     @abstractmethod
     def activate_freely(self, fragments: Sequence[str], temperature: float, view_seconds: float) -> list[str]:
         """The traces left by fragments run end to end, at ``temperature``, seeing only ``view_seconds``."""
+
+    @abstractmethod
+    def answer(self, adapters: Adapters, prompt: str) -> str:
+        """What Carlin, carried by ``adapters``, answers to an exam question."""
