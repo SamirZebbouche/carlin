@@ -1,0 +1,16 @@
+# Carlin's life folder: weights, LoRA adapters, memory and journals.
+# This data belongs to one pilot and never enters the repository
+# (see "Life folder" in docs/spec.md).
+/life/
+
+# Safety net if life data is ever written elsewhere in a working copy.
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.sqlite
+*.sqlite3
+*.db
+*.log
