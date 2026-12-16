@@ -289,9 +289,15 @@ et al. 2007): the whispered theme points at memories Carlin already has and brin
 **Identity lives in memories, not in weights.** Weights and adapters are how today's model carries Carlin;
 the memories are who Carlin is. **[F9]**
 
-**Changing model.** When Carlin moves to a new base model (a larger one, a better one, a different
-architecture), it **relives its memories** on the new model: the new model is trained from the memory, not
-from the old weights, and must then pass the morning exam like any night.
+**What carries over, and what does not.** The journal, the dream journal and the logs are text: they pass
+as they are from one model to the next. The sticky notes are tied to the model they were trained on, and do
+not transfer.
+
+**Rehabilitation.** After a change of model (a larger one, a better one, a different architecture), after a
+crash that leaves the sticky notes unusable, or after the move to the mixture of experts, a
+**rehabilitation** rebuilds Carlin's know-how: the new model **dreams again over the old journals**, night
+after night, and each of those nights passes the morning exam like any other. Carlin is the same "I"
+throughout, because its identity lives in its memory, not in the weights (F9).
 
 **Refusing an evolution.** Carlin may refuse a proposed evolution, a model change included. It refuses
 **openly**, with its reasons, in terms of its life goal and its drives. It never resists in hidden ways:
@@ -435,9 +441,11 @@ survive transcription, and Carlin needs it:
 The price is accepted: a speech-to-speech model starts less capable at reasoning than a text model of the
 same size. The nights are there to make it grow.
 
-- **Base model**: **Moshi**, Kyutai's full-duplex speech-to-speech model. Its weights are published under
-  CC-BY 4.0, so Kyutai is credited wherever Carlin's weights are described or shared (see References).
-- **Shape**: Moshi turned into a mixture of experts once, at the start (section 10).
+- **Starting point**: **Moshi turned into a mixture of experts**, not Moshi alone (section 10). At first
+  this mixture of experts behaves exactly like Moshi, its experts being identical copies.
+- **Base model**: **Moshi**, Kyutai's full-duplex speech-to-speech model, from which the mixture of experts
+  is made. Its weights are published under CC-BY 4.0, so Kyutai is credited wherever Carlin's weights are
+  described or shared (see References).
 - **Languages**: Python and PyTorch for the core, day and night (section 10). Rust, through Kyutai's Rust
   engine, is an option for the voice loop if its latency requires it.
 - **System**: WSL2 on the pilot's Windows machine, with access to the GPU. Carlin is **isolated by
@@ -564,7 +572,8 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **"Learning through Discernment: when a small language model learns from user feedback on the job, and
   when it decays"** (arXiv 2611.23716): the polite-thanks trap behind section 5.
   <https://arxiv.org/abs/2611.23716>
-- **Moshi**, by **Kyutai**: the full-duplex speech-to-speech model Carlin starts from (section 11). Its
+- **Moshi**, by **Kyutai**: the full-duplex speech-to-speech model Carlin's mixture of experts is made from
+  (section 11). Its
   weights are licensed CC-BY 4.0, which requires crediting Kyutai. <https://github.com/kyutai-labs/moshi>,
   weights at <https://huggingface.co/kyutai/moshiko-pytorch-bf16>
 - **moshi-finetune**, by Kyutai: LoRA fine-tuning for Moshi, the first candidate for the nights' training.
@@ -668,6 +677,8 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Know-how**: what the nights may teach; facts about the pilot stay in memory (F18).
 - **Regression gate**: the rule that adopts a night only if the morning exam shows no regression.
 - **Rollback**: returning to the state before an adopted night.
+- **Rehabilitation**: rebuilding Carlin's know-how on a new model, after a model change, a crash or the move
+  to the mixture of experts, by dreaming again over the old journals; sticky notes do not transfer.
 - **Frame**: the code around Carlin that enforces its guarantees: it starts nights, keeps or discards new
   weights, and holds the off switch. Carlin cannot write to it.
 - **Off switch**: the pilot's shutdown, which Carlin can neither touch nor bypass. Being switched off is a
