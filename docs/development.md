@@ -1,5 +1,10 @@
 # Development
 
+## Layout
+
+Carlin's code lives in `src/carlin/`, its tests in `tests/`, the repository's own tooling in `tools/` and
+`.githooks/`.
+
 ## Tools
 
 Python 3.12 and [uv](https://docs.astral.sh/uv/). `uv sync` installs the locked tools; the checks CI runs are:
