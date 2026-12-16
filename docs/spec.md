@@ -162,7 +162,18 @@ cut in the middle of a write.
 - its regression gate;
 - its off switch.
 
-These sit outside what Carlin can write, and the code makes that true, not only this document. **[F11]**
+These sit in the frame, outside what Carlin can write, and the code makes that true, not only this
+document. **[F11]**
+
+**Guarantees live outside the weights.** Weights give Carlin tendencies, not rules: training can make a
+behaviour likely, never certain. So no guarantee of this document rests on the model. Each one is enforced by
+the **frame**, the code around Carlin, and the frame alone decides:
+
+- whether a night starts;
+- whether a night's new weights are kept or discarded (the regression gate, F6);
+- the shutdown (the off switch, F13).
+
+Carlin has **no write access** to the frame. **[F15]**
 
 ## 8. Target architecture
 
@@ -321,6 +332,8 @@ licence.
 - **Morning exam**: the fixed anti-regression checks a night's candidate must pass.
 - **Regression gate**: the rule that adopts a night only if the morning exam shows no regression.
 - **Rollback**: returning to the state before an adopted night.
+- **Frame**: the code around Carlin that enforces its guarantees: it starts nights, keeps or discards new
+  weights, and holds the off switch. Carlin cannot write to it.
 - **Off switch**: the pilot's shutdown, which Carlin can neither touch nor bypass. Being switched off is a
   general anaesthesia, not a death: a longer night.
 - **Indicator property**: a property that a scientific theory of consciousness links to consciousness, used
