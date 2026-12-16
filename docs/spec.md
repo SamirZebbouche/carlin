@@ -184,9 +184,9 @@ it, never saying so openly (F10). **[F16]**
 is earned. **The pilot always decides** which lock loosens and when; Carlin may ask for it openly, as a
 proposal, and never loosens one itself.
 
-## 8. Target architecture
+## 8. Architecture
 
-The long-term shape, which the first step does not have to reach:
+The target shape, which the first step does not have to reach:
 
 - **One model**, a mixture of experts (MoE), with **voice experts** (hearing and speaking) and **thinking
   experts** (reasoning). One model keeps one "I": no separate voice persona.
@@ -360,7 +360,14 @@ To be settled by the specification or decision record of the piece of work that 
 
 - the content and size of the first morning exam, and what counts as a regression in numbers;
 - how pilot reactions (corrections, rephrasings, actual use) are detected from traces;
-- where the life folder lives by default, and how it is backed up.
+- where the life folder lives by default, and how it is backed up;
+- whether `moshi-finetune` can train adapters on a 4-bit quantised base: not verified yet;
+- whether 8 GB of VRAM is enough for a night: it looks very tight, and the number of examples digested per
+  night will tell how often nights are short;
+- whether the RAM must grow: a 16 GB module is added only if memory actually runs short, weight
+  consolidation in 16 bits being the likeliest point;
+- how often weight consolidation runs;
+- telling several speakers apart when more than one person talks: an open problem.
 
 ## 14. References
 
@@ -381,6 +388,16 @@ licence.
 - **Moshi**, by **Kyutai**: the full-duplex speech-to-speech model Carlin starts from (section 9). Its
   weights are licensed CC-BY 4.0, which requires crediting Kyutai. <https://github.com/kyutai-labs/moshi>,
   weights at <https://huggingface.co/kyutai/moshiko-pytorch-bf16>
+- **moshi-finetune**, by Kyutai: LoRA fine-tuning for Moshi, the first candidate for the nights' training.
+  <https://github.com/kyutai-labs/moshi-finetune>
+- **"Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints"** (Komatsuzaki et al., arXiv
+  2212.05055, 2022): turning a dense model into a mixture of experts (section 8).
+  <https://arxiv.org/abs/2212.05055>
+- **"QLoRA: Efficient Finetuning of Quantized LLMs"** (Dettmers et al., arXiv 2305.14314, 2023): adapters
+  trained on a frozen 4-bit base. <https://arxiv.org/abs/2305.14314>
+- **"MixLoRA: Enhancing Large Language Models Fine-Tuning with LoRA-based Mixture of Experts"** (Li et al.,
+  arXiv 2404.15159, 2024): LoRA experts with a router and a load-balancing loss.
+  <https://arxiv.org/abs/2404.15159>
 - **Albert Bandura, *Moral Disengagement: How People Do Harm and Live with Themselves*** (Worth Publishers,
   2016): why values change only in the open (section 2).
 - **Patrick Butlin, Robert Long et al., "Consciousness in Artificial Intelligence: Insights from the Science
@@ -401,8 +418,8 @@ licence.
 - **Night**: the nightly learning cycle: consolidate, practise, dream, train, morning exam.
 - **Sandbox**: the isolated environment where Carlin practises; nothing done there has effects outside it.
 - **Dream**: a situation Carlin generates from its memories to explore or rehearse; never evidence.
-- **Adapter**: a LoRA adapter, the trainable layer a night produces on top of the frozen base weights; there is
-  one set per expert.
+- **Adapter**: a LoRA adapter, the trainable layer a night produces on top of the frozen base weights;
+  there is one set per expert.
 - **Sparse upcycling**: turning a dense model into a mixture of experts by copying each feed-forward layer
   into several experts and adding a router; done once, at the start.
 - **Expert**: one of the copies of a feed-forward layer after upcycling; experts drift apart night after
