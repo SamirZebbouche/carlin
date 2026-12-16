@@ -360,19 +360,26 @@ The target shape, which the first step does not have to reach:
 
 ### From Moshi to a mixture of experts
 
-**Sparse upcycling, once.** Moshi is a dense model. Carlin turns it into a mixture of experts a single time,
-at the start: each feed-forward layer is copied into several identical experts, and a router is added in
-front of them. This is done once, on rented GPUs, not on the pilot's machine.
+**Fine-grained experts, sliced once.** Moshi is a dense model. Carlin turns it into a mixture of experts a
+single time, at the start, by **slicing**, not by copying: each feed-forward layer of Moshi is cut into
+**eight slices** along its intermediate dimension, by a deterministic split, and each slice becomes an
+expert. A router is added in front of them. The model keeps Moshi's size, not three or four times it, and
+only the shared parts and the active experts need to sit on the GPU. This is done once, on rented GPUs, not
+on the pilot's machine.
 
-**At first, Moshi exactly.** Right after upcycling, every expert is the same copy of the same layer, so as
-long as the router's weights over the experts it picks add up to one, the output is Moshi's whatever the
-router picks. Carlin starts by behaving exactly like Moshi, and a test checks it before the first night.
+**At first, Moshi.** The router starts by activating all eight slices, each with a weight of one: added
+together, the slices give back the original layer, so the blank mixture of experts behaves like Moshi, up to
+rounding in the computation, without any training. A router that scaled its weights to add up to one would
+shrink each layer eightfold instead. The router's starting state is fixed, with no random draw, so the
+published weights stay reproducible bit for bit. A test checks the match with Moshi before the first night.
 
 **Nights train adapters per expert.** The base weights are quantised to 4 bits and stay frozen. Each night
 trains small low-rank adapters, one set per expert, on top of that frozen base, as QLoRA does for a dense
-model and MixLoRA for LoRA experts (see References). Night after night, the experts drift apart, some toward
-the voice, some toward thinking: the voice experts and thinking experts of the target shape are grown by the
-nights, not designed in advance.
+model and MixLoRA for LoRA experts (see References). Night after night, the router learns to activate only a
+few slices at each step, and the experts specialise, some toward the voice, some toward thinking: the voice
+experts and thinking experts of the target shape are grown by the nights, not designed in advance. Splitting
+a trained feed-forward layer into experts this way was studied by MoEfication and LLaMA-MoE (see
+References).
 
 ### Publishing the blank mixture of experts
 
@@ -384,15 +391,15 @@ from the life folder. **[F19]**
 A published derivative of a known model can be tampered with and passed off as the original, as the
 PoisonGPT demonstration showed (see References). Four guarantees stand against that:
 
-1. **Reproducible**: the upcycling script is public, in this repository. Anyone can rebuild the mixture of
-   experts from the official Moshi and get exactly the same weights, bit for bit; the router is therefore
-   initialised deterministically.
+1. **Reproducible**: the slicing script is public, in this repository. Anyone can rebuild the mixture of
+   experts from the official Moshi and get exactly the same weights, bit for bit: the split is
+   deterministic and the router's starting state is fixed.
 2. **Verifiable**: the SHA-256 fingerprints of the weights and the exact version of Moshi they come from are
    published with them.
 3. **Safe to load**: the weights are in the safetensors format, which runs no code when it is loaded.
 4. **Honest about what it is**: it is published under the pilot's own name, never under a name that imitates
    Kyutai. Its model card says that it is a derivative of Moshi, what was done to it and what was not, and
-   that at first it answers exactly like Moshi.
+   that at first it answers like Moshi, up to rounding.
 
 ### Where the experts live
 
@@ -411,7 +418,7 @@ PoisonGPT demonstration showed (see References). Four guarantees stand against t
 - **PyTorch, day and night**: the same stack runs Carlin by day and trains it by night, starting from
   Kyutai's Python code for Moshi and from `moshi-finetune`.
 - **Not Ollama, not llama.cpp**: neither handles Moshi's multi-stream audio, and neither trains.
-- **Expert placement is ours to write**: no existing engine runs a Moshi upcycled into a mixture of
+- **Expert placement is ours to write**: no existing engine runs a Moshi sliced into a mixture of
   experts, so pinning, offloading and moving experts between VRAM and RAM is Carlin's own code.
 - **Kyutai's Rust engine, later**: an option if the fast clock lacks speed under PyTorch.
 
@@ -438,7 +445,7 @@ the previous base and adapters are kept until it is (F7).
   thinking examples to others, to seed the split. Later nights let the router choose freely.
 - **Morning measurements**: each morning, alongside the morning exam, the logs record:
   - **router statistics**: how often each expert is picked, and for which kind of input;
-  - **expert divergence**: how far the experts have moved from one another and from Moshi's original layer;
+  - **expert drift**: how far each expert has moved from the slice of Moshi it started as;
   - **single-expert ablation**: what Carlin loses when one expert is switched off, which shows what that
     expert actually does.
 
@@ -462,7 +469,8 @@ The price is accepted: a speech-to-speech model starts less capable at reasoning
 same size. The nights are there to make it grow.
 
 - **Starting point**: **Moshi turned into a mixture of experts**, not Moshi alone (section 10). At first
-  this mixture of experts behaves exactly like Moshi, its experts being identical copies.
+  this mixture of experts behaves like Moshi, up to rounding: its eight slices, all active, add up to each
+  original layer.
 - **Base model**: **Moshi**, Kyutai's full-duplex speech-to-speech model, from which the mixture of experts
   is made. Its weights are published under CC-BY 4.0, so Kyutai is credited wherever Carlin's weights are
   described or shared (see References).
@@ -575,6 +583,9 @@ To be settled by the specification or decision record of the piece of work that 
 - how many sleep cycles a night holds, and how fast a memory's salience fades;
 - how waking thought detects that it is going round in circles;
 - whether the dream of a rejected night is still told and kept in the dream journal;
+- how the deterministic split groups the intermediate neurons into slices: contiguous ranges, or neurons
+  that fire together, as MoEfication clusters them;
+- how many slices the router ends up activating at each step, and how fast it gets there;
 - which licence the blank mixture of experts is published under (CC-BY 4.0, like Moshi, being the simplest),
   and whether it is published in 16 bits, before the 4-bit quantisation, or in both.
 
@@ -606,8 +617,14 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **safetensors**, by Hugging Face: a weight format that runs no code when loaded (section 10).
   <https://github.com/huggingface/safetensors>
 - **"Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints"** (Komatsuzaki et al., arXiv
-  2212.05055, 2022): turning a dense model into a mixture of experts (section 10).
-  <https://arxiv.org/abs/2212.05055>
+  2212.05055, 2022): turning a dense model into a mixture of experts by copying its layers, the approach set
+  aside for slicing (section 10). <https://arxiv.org/abs/2212.05055>
+- **"MoEfication: Transformer Feed-forward Layers are Mixtures of Experts"** (Zhang et al., arXiv 2110.01786,
+  2021): splitting a trained feed-forward layer into experts along its intermediate dimension (section 10).
+  <https://arxiv.org/abs/2110.01786>
+- **"LLaMA-MoE: Building Mixture-of-Experts from LLaMA with Continual Pre-training"** (Zhu et al., arXiv
+  2406.16554, 2024): the same split applied to a large language model (section 10).
+  <https://arxiv.org/abs/2406.16554>
 - **"QLoRA: Efficient Finetuning of Quantized LLMs"** (Dettmers et al., arXiv 2305.14314, 2023): adapters
   trained on a frozen 4-bit base. <https://arxiv.org/abs/2305.14314>
 - **"MixLoRA: Enhancing Large Language Models Fine-Tuning with LoRA-based Mixture of Experts"** (Li et al.,
@@ -685,13 +702,17 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   consolidation may later fold into them.
 - **Trial**: one attempt during a night's reinforcement; a night is many trials, not a single pass.
 - **Logs**: the frame's records of nights, exams and measurements; not Carlin's memory.
+- **Slicing**: turning a dense model into a mixture of experts by cutting each feed-forward layer into eight
+  slices along its intermediate dimension, each slice an expert; done once, at the start, by a deterministic
+  split. Not to be confused with sparse upcycling, which copies the layer instead.
 - **Sparse upcycling**: turning a dense model into a mixture of experts by copying each feed-forward layer
-  into several experts and adding a router; done once, at the start.
+  into several identical experts; set aside for Carlin, which slices instead.
 - **Blank mixture of experts**: Moshi turned into a mixture of experts, before any night and without any
   training; the only part of Carlin that is published (F19).
-- **Expert**: one of the copies of a feed-forward layer after upcycling; experts drift apart night after
-  night, toward the voice or toward thinking.
-- **Router**: the part that picks, for each step, which experts work and with what weight.
+- **Expert**: one of the eight slices of a feed-forward layer; experts specialise night after night, toward
+  the voice or toward thinking.
+- **Router**: the part that picks, for each step, which experts work and with what weight. It starts by
+  activating all eight slices with a weight of one, then learns to activate only a few.
 - **Guided routing**: in the first nights, sending voice and thinking examples to chosen experts to seed
   their specialisation, before the router is left free.
 - **Short night**: a night whose training spilled from VRAM into RAM, and so digested fewer trials.
