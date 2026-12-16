@@ -1,0 +1,101 @@
+"""The journal: Carlin's memory of what it lived (spec section 7).
+
+Each memory carries a label, the kind of moment it was, and a salience, how much it marked Carlin. Salience
+fades with time, unless the memory comes back: recalled during the day, replayed at night, met again. The
+dream journal holds memories of the same shape.
+"""
+
+import json
+import math
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
+from enum import StrEnum
+from pathlib import Path
+
+DEFAULT_HALF_LIFE = timedelta(days=7)  # a starting value, to adjust with use
+
+
+class Label(StrEnum):
+    SURPRISE = "surprise"
+    DISAGREEMENT = "disagreement"
+    CORRECTION = "correction"
+    TONE = "tone"
+
+
+@dataclass(frozen=True)
+class Memory:
+    content: str
+    label: Label
+    salience: float  # between 0 and 1, as it stood when the memory last came back
+    lived_at: datetime
+    came_back_at: datetime
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.salience <= 1.0:
+            raise ValueError("a salience lies between 0 and 1")
+
+    def salience_at(self, now: datetime, half_life: timedelta = DEFAULT_HALF_LIFE) -> float:
+        """The salience faded since the memory last came back: it halves every ``half_life``."""
+        elapsed = max(now - self.came_back_at, timedelta(0))
+        return self.salience * math.pow(0.5, elapsed / half_life)
+
+    def come_back(self, now: datetime, boost: float, half_life: timedelta = DEFAULT_HALF_LIFE) -> "Memory":
+        """The memory came back at ``now``: its faded salience rises by ``boost``, up to 1."""
+        salience = min(1.0, self.salience_at(now, half_life) + boost)
+        return replace(self, salience=salience, came_back_at=now)
+
+
+@dataclass(frozen=True)
+class Journal:
+    memories: tuple[Memory, ...] = ()
+
+    def add(self, memories: Iterable[Memory]) -> "Journal":
+        return Journal((*self.memories, *memories))
+
+    def most_salient(self, now: datetime, count: int) -> list[Memory]:
+        return sorted(self.memories, key=lambda memory: memory.salience_at(now), reverse=True)[:count]
+
+
+def to_json(memories: Sequence[Memory]) -> str:
+    records = [
+        {
+            "content": memory.content,
+            "label": memory.label.value,
+            "salience": memory.salience,
+            "lived_at": memory.lived_at.isoformat(),
+            "came_back_at": memory.came_back_at.isoformat(),
+        }
+        for memory in memories
+    ]
+    return json.dumps(records, ensure_ascii=False, indent=1)
+
+
+def from_json(text: str) -> tuple[Memory, ...]:
+    records = json.loads(text)
+    if not isinstance(records, list):
+        raise ValueError("a journal file holds a list of memories")
+    return tuple(
+        Memory(
+            content=str(record["content"]),
+            label=Label(record["label"]),
+            salience=float(record["salience"]),
+            lived_at=datetime.fromisoformat(record["lived_at"]),
+            came_back_at=datetime.fromisoformat(record["came_back_at"]),
+        )
+        for record in records
+    )
+
+
+def load_journal(path: Path) -> Journal:
+    """The journal saved at ``path``; an empty one when nothing was saved yet."""
+    if not path.exists():
+        return Journal()
+    return Journal(from_json(path.read_text(encoding="utf-8")))
+
+
+def save_journal(path: Path, journal: Journal) -> None:
+    """Save the journal at ``path``: written aside first, so a crash never leaves half a journal."""
+    staged = path.with_suffix(".tmp")
+    staged.write_text(to_json(journal.memories), encoding="utf-8")
+    staged.replace(path)
