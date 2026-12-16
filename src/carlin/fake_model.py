@@ -1,0 +1,34 @@
+"""A fake model: deterministic and instant, so the skeleton runs without PyTorch or a GPU."""
+
+from collections.abc import Sequence
+
+from carlin.journal import Label
+from carlin.model import Exchange, Model, Recollection
+
+CORRECTION_CUES = ("no,", "wrong", "actually")
+DISAGREEMENT_CUES = ("i disagree", "not sure", "but")
+
+
+def label_of(heard: str) -> Label:
+    text = heard.lower()
+    if any(cue in text for cue in CORRECTION_CUES):
+        return Label.CORRECTION
+    if any(cue in text for cue in DISAGREEMENT_CUES):
+        return Label.DISAGREEMENT
+    if "!" in text:
+        return Label.SURPRISE
+    return Label.TONE
+
+
+def salience_of(heard: str) -> float:
+    """Longer and more emphatic moments mark the fake Carlin more."""
+    return min(1.0, 0.2 + len(heard) / 200 + 0.2 * heard.count("!"))
+
+
+class FakeModel(Model):
+    def respond(self, context: Sequence[Exchange], heard: str) -> str:
+        return f"I heard: {heard}"
+
+    def compact(self, context: Sequence[Exchange]) -> list[Recollection]:
+        heard = [exchange.heard for exchange in context]
+        return [Recollection(text, label_of(text), salience_of(text)) for text in heard]
