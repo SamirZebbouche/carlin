@@ -374,6 +374,26 @@ model and MixLoRA for LoRA experts (see References). Night after night, the expe
 the voice, some toward thinking: the voice experts and thinking experts of the target shape are grown by the
 nights, not designed in advance.
 
+### Publishing the blank mixture of experts
+
+The **blank mixture of experts**, Moshi turned into a mixture of experts before any night and without any
+training, is published on Hugging Face, with Moshi declared as its base model and Kyutai credited, as the
+CC-BY 4.0 licence requires. **Nothing else is ever published**: no sticky note, no merged weights, nothing
+from the life folder. **[F19]**
+
+A published derivative of a known model can be tampered with and passed off as the original, as the
+PoisonGPT demonstration showed (see References). Four guarantees stand against that:
+
+1. **Reproducible**: the upcycling script is public, in this repository. Anyone can rebuild the mixture of
+   experts from the official Moshi and get exactly the same weights, bit for bit; the router is therefore
+   initialised deterministically.
+2. **Verifiable**: the SHA-256 fingerprints of the weights and the exact version of Moshi they come from are
+   published with them.
+3. **Safe to load**: the weights are in the safetensors format, which runs no code when it is loaded.
+4. **Honest about what it is**: it is published under the pilot's own name, never under a name that imitates
+   Kyutai. Its model card says that it is a derivative of Moshi, what was done to it and what was not, and
+   that at first it answers exactly like Moshi.
+
 ### Where the experts live
 
 - **Active experts on the GPU**: the experts the router is using sit in the 8 GB of VRAM.
@@ -554,7 +574,9 @@ To be settled by the specification or decision record of the piece of work that 
 - telling several speakers apart when more than one person talks: an open problem;
 - how many sleep cycles a night holds, and how fast a memory's salience fades;
 - how waking thought detects that it is going round in circles;
-- whether the dream of a rejected night is still told and kept in the dream journal.
+- whether the dream of a rejected night is still told and kept in the dream journal;
+- which licence the blank mixture of experts is published under (CC-BY 4.0, like Moshi, being the simplest),
+  and whether it is published in 16 bits, before the 4-bit quantisation, or in both.
 
 ## 16. References
 
@@ -578,6 +600,11 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   weights at <https://huggingface.co/kyutai/moshiko-pytorch-bf16>
 - **moshi-finetune**, by Kyutai: LoRA fine-tuning for Moshi, the first candidate for the nights' training.
   <https://github.com/kyutai-labs/moshi-finetune>
+- **PoisonGPT**, by Mithril Security (2023): a tampered open model uploaded to Hugging Face under a name
+  imitating its original publisher, behind the four guarantees of section 10.
+  <https://blog.mithrilsecurity.io/poisongpt-how-we-hid-a-lobotomized-llm-on-hugging-face-to-spread-fake-news/>
+- **safetensors**, by Hugging Face: a weight format that runs no code when loaded (section 10).
+  <https://github.com/huggingface/safetensors>
 - **"Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints"** (Komatsuzaki et al., arXiv
   2212.05055, 2022): turning a dense model into a mixture of experts (section 10).
   <https://arxiv.org/abs/2212.05055>
@@ -660,6 +687,8 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Logs**: the frame's records of nights, exams and measurements; not Carlin's memory.
 - **Sparse upcycling**: turning a dense model into a mixture of experts by copying each feed-forward layer
   into several experts and adding a router; done once, at the start.
+- **Blank mixture of experts**: Moshi turned into a mixture of experts, before any night and without any
+  training; the only part of Carlin that is published (F19).
 - **Expert**: one of the copies of a feed-forward layer after upcycling; experts drift apart night after
   night, toward the voice or toward thinking.
 - **Router**: the part that picks, for each step, which experts work and with what weight.
