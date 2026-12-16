@@ -19,6 +19,8 @@ package = false
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+# Where first-party modules live, so tests import them as such.
+src = [".", "tools", ".githooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "PT", "RUF"]
@@ -29,10 +31,10 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "PT", "RUF"]
 
 [tool.mypy]
 strict = true
-files = ["tools", "tests"]
-mypy_path = "tools"
+files = ["tools", "tests", ".githooks/guardrails.py"]
+mypy_path = "tools:.githooks"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tools"]
+pythonpath = ["tools", ".githooks"]
 addopts = "-ra --strict-markers"
