@@ -207,7 +207,7 @@ front of them. This is done once, on rented GPUs, not on the pilot's machine.
 long as the router's weights over the experts it picks add up to one, the output is Moshi's whatever the
 router picks. Carlin starts by behaving exactly like Moshi, and a test checks it before the first night.
 
-**Nights train adapters per expert.** The base weights are quantized to 4 bits and stay frozen. Each night
+**Nights train adapters per expert.** The base weights are quantised to 4 bits and stay frozen. Each night
 trains small low-rank adapters, one set per expert, on top of that frozen base, as QLoRA does for a dense
 model and MixLoRA for LoRA experts (see References). Night after night, the experts drift apart, some toward
 the voice, some toward thinking: the voice experts and thinking experts of the target shape are grown by the
