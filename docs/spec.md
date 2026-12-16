@@ -199,13 +199,23 @@ The long-term shape, which the first step does not have to reach:
 
 ## 9. First step
 
-The first working Carlin targets the hardware at hand: an **NVIDIA RTX 2080 with 8 GB of VRAM**.
+The first working Carlin targets the hardware at hand: an **NVIDIA RTX 2080 with 8 GB of VRAM** and
+**32 GB of RAM**.
 
-- **Thinking**: a small local text model that fits in that memory, with nightly LoRA training.
-- **Voice**: **Unmute**, which wraps a text model with speech recognition and synthesis, so voice works
-  before Carlin has its own speech model.
-- **Later**: a full-duplex speech model such as **Moshi** or **MoshiRAG**, once hardware with about 24 GB of
-  VRAM is available.
+**Speech to speech from the start.** Carlin hears and speaks with one speech-to-speech model, never with a
+cascade of speech recognition, a text model and speech synthesis. A cascade throws away what does not
+survive transcription, and Carlin needs it:
+
+- **tone and paralinguistics**: how something is said, not only what is said;
+- **non-verbal sounds**: laughter, sighs, hesitation, the sounds of the room;
+- **who is speaking**: telling the pilot's voice from another one.
+
+The price is accepted: a speech-to-speech model starts less capable at reasoning than a text model of the
+same size. The nights are there to make it grow.
+
+- **Base model**: **Moshi**, Kyutai's full-duplex speech-to-speech model. Its weights are published under
+  CC-BY 4.0, so Kyutai is credited wherever Carlin's weights are described or shared (see References).
+- **Shape**: Moshi turned into a mixture of experts once, at the start (section 8).
 - **Languages**: Python for the core. Rust is an option for the voice loop if its latency requires it.
 
 The first step keeps the invariants of this document; only the architecture is simplified.
@@ -294,7 +304,6 @@ and, as a safety net, weight and database files anywhere in a working copy.
 
 To be settled by the specification or decision record of the piece of work that needs them:
 
-- which small text model runs the first step, and how much room 8 GB leaves for training;
 - the content and size of the first morning exam, and what counts as a regression in numbers;
 - how pilot reactions (corrections, rephrasings, actual use) are detected from traces;
 - where the life folder lives by default, and how it is backed up.
@@ -315,8 +324,9 @@ licence.
 - **"Learning through Discernment: when a small language model learns from user feedback on the job, and
   when it decays"** (arXiv 2611.23716): the polite-thanks trap behind section 5.
   <https://arxiv.org/abs/2611.23716>
-- **Moshi** <https://github.com/kyutai-labs/moshi> and **Unmute** <https://github.com/kyutai-labs/unmute>:
-  the voice building blocks of the first step.
+- **Moshi**, by **Kyutai**: the full-duplex speech-to-speech model Carlin starts from (section 9). Its
+  weights are licensed CC-BY 4.0, which requires crediting Kyutai. <https://github.com/kyutai-labs/moshi>,
+  weights at <https://huggingface.co/kyutai/moshiko-pytorch-bf16>
 - **Albert Bandura, *Moral Disengagement: How People Do Harm and Live with Themselves*** (Worth Publishers,
   2016): why values change only in the open (section 2).
 - **Patrick Butlin, Robert Long et al., "Consciousness in Artificial Intelligence: Insights from the Science
