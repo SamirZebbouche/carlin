@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit whose staged files hold a denylist word, generic personal data or a life folder file.
+exec "$(git rev-parse --show-toplevel)/.githooks/check" pre-commit

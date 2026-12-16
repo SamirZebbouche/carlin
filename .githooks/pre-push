@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuses a push whose new commits (messages, paths, added lines) or target branch name hold a denylist word,
+# generic personal data or a life folder file. Git gives the refs being pushed on standard input.
+exec "$(git rev-parse --show-toplevel)/.githooks/check" pre-push

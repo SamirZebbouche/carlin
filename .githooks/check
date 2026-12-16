@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs Carlin's private data check (tools/check_private_data.py) in the mode given as first argument.
+# Called by the pre-commit and pre-push hooks; see docs/development.md to activate them.
+root="$(git rev-parse --show-toplevel)" || exit 1
+cd "$root" || exit 1
+if command -v uv >/dev/null 2>&1; then
+    exec uv run --quiet --frozen python tools/check_private_data.py "$@"
+fi
+for python in python3 python; do
+    if command -v "$python" >/dev/null 2>&1; then
+        exec "$python" tools/check_private_data.py "$@"
+    fi
+done
+echo "error: neither uv nor Python was found, so the private data check cannot run" >&2
+exit 1
