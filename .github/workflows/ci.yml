@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    # This job's name is the status check required on main: keep it stable.
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the private data check reads every commit message
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install the locked tools
+        run: uv sync --locked
+
+      - name: Ruff lint
+        if: ${{ !cancelled() }}
+        run: uv run ruff check .
+
+      - name: Ruff format
+        if: ${{ !cancelled() }}
+        run: uv run ruff format --check .
+
+      - name: Mypy (strict)
+        if: ${{ !cancelled() }}
+        run: uv run mypy
+
+      - name: Pytest
+        if: ${{ !cancelled() }}
+        run: uv run pytest
+
+      - name: Private data
+        if: ${{ !cancelled() }}
+        run: uv run python tools/check_private_data.py

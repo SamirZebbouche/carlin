@@ -556,7 +556,9 @@ journal and the dream journal), logs, and the exam material drawn from real mome
 the pilot's private life and **never enters the repository**. **[F12]**
 
 The repository holds the code that runs Carlin, never a Carlin. The `.gitignore` excludes the `life/` folder
-and, as a safety net, weight and database files anywhere in a working copy.
+and, as a safety net, weight and database files anywhere in a working copy. CI refuses any life folder file
+and generic personal data, and a local hook refuses a push holding a word of the pilot's denylist (see
+[development](development.md)).
 
 ## 14. Out of scope
 

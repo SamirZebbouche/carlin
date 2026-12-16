@@ -1,0 +1,38 @@
+[project]
+name = "carlin"
+version = "0.0.0"
+description = "A local, always-on companion that learns while it sleeps."
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "PT", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest asserts are how tests check; they never run in production code.
+"tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["tools", "tests"]
+mypy_path = "tools"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tools"]
+addopts = "-ra --strict-markers"
