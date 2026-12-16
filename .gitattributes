@@ -1,2 +1,0 @@
-# Git hooks are shell scripts: a carriage return would break them, whatever the platform's checkout.
-.githooks/* text eol=lf

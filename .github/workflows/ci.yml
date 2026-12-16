@@ -44,4 +44,4 @@ jobs:
 
       - name: Private data
         if: ${{ !cancelled() }}
-        run: uv run python tools/check_private_data.py ci
+        run: uv run python tools/check_private_data.py
