@@ -364,8 +364,8 @@ The target shape, which the first step does not have to reach:
 single time, at the start, by **slicing**, not by copying: each feed-forward layer of Moshi is cut into
 **eight slices** along its intermediate dimension, by a deterministic split, and each slice becomes an
 expert. A router is added in front of them. The model keeps Moshi's size, not three or four times it, and
-only the shared parts and the active experts need to sit on the GPU. This is done once, on rented GPUs, not
-on the pilot's machine.
+only the shared parts and the active experts need to sit on the GPU. Slicing involves no training: it is done
+once, on the pilot's machine.
 
 **At first, Moshi.** The router starts by activating all eight slices, each with a weight of one: added
 together, the slices give back the original layer, so the blank mixture of experts behaves like Moshi, up to
