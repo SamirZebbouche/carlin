@@ -386,7 +386,7 @@ To be settled by the specification or decision record of the piece of work that 
 ## 14. References
 
 Ideas are taken from these projects and papers; **no code and no text** is copied from them, whatever their
-licence.
+licence. What a reading of Gustav and opentruffle suggests for Carlin is in [prior art](prior-art.md).
 
 - **Gustav**: a self-learning local AI with a wake/sleep cycle and a regression gate on its LoRA adapters.
   <https://github.com/gut-engel/gustav>
