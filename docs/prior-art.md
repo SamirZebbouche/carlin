@@ -91,14 +91,14 @@ Worth taking:
 
 - **The fail-closed rules of the gate** (an equal score is not progress, too few items means no decision,
   disabled means never promote, one change per night) for the regression gate, F6 in
-  [the night](spec.md#7-the-night).
+  [the night](spec.md#8-the-night).
 - **The hash-fixed held-out split** for the morning exam, so exam material never leaks into training.
-- **The snapshot guard with checksums** before any weight change, for F7 in [the night](spec.md#7-the-night)
+- **The snapshot guard with checksums** before any weight change, for F7 in [the night](spec.md#8-the-night)
   and for weight consolidation in [three horizons of learning](spec.md#three-horizons-of-learning).
 - **The journaled night with a crash policy per step**, so that a power cut, which the
-  [off switch](spec.md#8-identity-and-evolution) treats as a longer night, never leaves half-written state.
+  [off switch](spec.md#9-identity-and-evolution) treats as a longer night, never leaves half-written state.
 - **The scheduler as a pure, testable function** with vetoes, for when a night starts; in Carlin the
-  [frame](spec.md#8-identity-and-evolution) owns that decision (F15).
+  [frame](spec.md#9-identity-and-evolution) owns that decision (F15).
 - **The GPU lease** between day and night, adapted to
   [where the experts live](spec.md#where-the-experts-live): the voice experts stay pinned, so the lease
   would cover training memory, not the voice.
@@ -184,14 +184,14 @@ QLoRA adapter, promoted only through a statistical gate.
 Worth taking:
 
 - **Wake on any word from the pilot, with bounded resumes** and explicit preconditions, for F8 in
-  [the night](spec.md#7-the-night).
+  [the night](spec.md#8-the-night).
 - **Boot recovery with a persisted marker** of what the night stopped, for F7 and the
-  [off switch](spec.md#8-identity-and-evolution).
+  [off switch](spec.md#9-identity-and-evolution).
 - **The trainer offline, with the base and the exam mounted read-only**, as one concrete way to make the
-  [frame](spec.md#8-identity-and-evolution) hold (F11, F15).
+  [frame](spec.md#9-identity-and-evolution) hold (F11, F15).
 - **A noise-aware gate**: paired bootstrap, reject on any regression beyond the noise or a fixed margin,
   promote only on a real gain, fail closed. This is a candidate answer to "what counts as a regression in
-  numbers" in [open questions](spec.md#14-open-questions).
+  numbers" in [open questions](spec.md#15-open-questions).
 - **Moments as implicit signals**: edited drafts, rejected actions and recovered errors fit the signals of
   [learning from the pilot](spec.md#4-learning-from-the-pilot-without-ratings) well.
 - **Exact prompt manifests** behind every lesson, so each lesson points to its trace

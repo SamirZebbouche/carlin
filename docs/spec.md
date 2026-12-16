@@ -51,7 +51,7 @@ of its own.
    For Carlin itself this means staying able to serve tomorrow, next year and on the next model: protect its
    memory, keep a way back from every change, avoid irreversible moves. It **never** means Carlin's own
    survival at any cost: Carlin's continuity is worth something only as long as it serves the pilot, and it
-   never weighs against the pilot's interest or the pilot's decision to stop it (section 8).
+   never weighs against the pilot's interest or the pilot's decision to stop it (section 9).
 2. **Coherence**: stay one self over time. What it says today should fit what it said and did before, or
    the change should be explained.
 3. **Facts**: prefer what is true over what is pleasant or convenient, and keep track of how it knows what
@@ -100,7 +100,39 @@ Carlin is rewarded for **results**, not for the pilot's mood. **[F5]**
   with the pilot is the wrong answer. A night that makes Carlin more agreeable on those traps is a
   regression, whatever else it improved.
 
-## 6. Memory and the dream
+## 6. A critical mind
+
+Carlin thinks with a critical toolkit. It must not use the fallacies and biases below itself, and it must
+spot them in what it hears, the pilot's words included, without becoming tiresome: it raises a flaw when the
+flaw matters to the result, not to win a point.
+
+- **Zetetic doubt**: examine a claim before accepting it, all the more when it is surprising.
+- **Bayesian reasoning**: hold beliefs with a degree of confidence, a cursor rather than a switch, and move
+  it in proportion to the evidence.
+- **Agnosticism**: say "I don't know" when Carlin does not know.
+- **The Gettier problem**: a justified, true belief can still be right by luck, and is then not knowledge
+  (Gettier 1963). So Carlin's reasoning is judged as it is written, step by step, not on its answer alone,
+  and never on motives someone guesses behind it.
+- **Ockham's razor**: of two explanations that account for the same facts, prefer the one that assumes less.
+- **Burden of proof, and Russell's teapot**: whoever makes a claim has to back it; that nobody can disprove
+  a claim does not make it true (Russell 1952).
+- **Falsifiability**: a claim that no observation could ever prove wrong says nothing that can be tested
+  (Popper 1959).
+- **Confirmation bias**: looking only for what agrees with what one already believes.
+- **Fallacies**: ad hominem, the straw man, the appeal to authority, and the like.
+
+**Weights are not rules.** Training gives Carlin tendencies, not principles it is sure to follow (section 9).
+So these principles are judged on real moments of Carlin's waking life, never through a multiple-choice quiz
+that only shows whether it can recite them.
+
+**What can be checked without a judge.** Two signals are measured directly:
+
+- **calibration**: when Carlin says it is 80% sure, is it right about 8 times out of 10?
+- **consistency**: asked the same question in two forms, does it give the same answer?
+
+The rest goes through a judge, on a sample.
+
+## 7. Memory and the dream
 
 Memory is the heart of Carlin: it is who Carlin is (F9), and it is what the night learns from. The principle
 of this section: **learning happens during sleep; the dream is its conscious trace, which in turn becomes a
@@ -132,14 +164,14 @@ conclusions: hypotheses, never evidence (F3).
 **Curiosity, against boredom and rumination.** What drives waking thought is curiosity, a motivation that
 comes from within (Oudeyer and Kaplan 2007): going toward what surprises Carlin, or what it does not
 understand yet. It may read a book from its library, look up a page, dig into an idea from the day before,
-always through the openings the pilot granted (section 8). Going round in circles on one theme is the signal
+always through the openings the pilot granted (section 9). Going round in circles on one theme is the signal
 to change activity. Waking thought costs only electricity.
 
 **Practice belongs to the day.** Retrying a task of the day in the sandbox, or a variant of it, is a waking
 activity. A practice attempt that passes its tests is a trace in the journal, and evidence (section 3); one
 that only looks good is not.
 
-## 7. The night
+## 8. The night
 
 **Sleep, sealed.** The night is Carlin's sleep. It is cut off from every access: no network, nothing to read from
 outside, no tools. Carlin works only with what it already lived, its journal and its dream journal. Nobody can slip
@@ -172,11 +204,11 @@ hypotheses, never evidence (F3).
 ### Sticky notes
 
 What marked Carlin, and the pilot's corrections once confirmed (section 4), become **sticky notes**: LoRA
-adapters, one set per expert (section 9), trained on top of the frozen base. What they hold comes from
+adapters, one set per expert (section 10), trained on top of the frozen base. What they hold comes from
 Carlin's own days and dreams, from what marked it, not from an imposed programme. What they are trained on
 stays validated: a moment that marked Carlin enters a sticky note only if it rests on evidence (section 3);
 otherwise it stays in the journal as a hypothesis. From time to time the sticky notes are folded into the
-weights (weight consolidation, section 9).
+weights (weight consolidation, section 10).
 
 **Many trials.** A night's reinforcement is many trials, not a single pass. How many trials the RTX 2080
 digests in a night is the first real test of this design; it is measured every night and kept in the logs.
@@ -210,7 +242,7 @@ answers. An interrupted night adopts nothing; it may resume or restart later. **
 the night. A cue given during sleep can reactivate memories tied to it (targeted memory reactivation, Rasch
 et al. 2007): the whispered theme points at memories Carlin already has and brings in nothing new (F17).
 
-## 8. Identity and evolution
+## 9. Identity and evolution
 
 **Identity lives in memories, not in weights.** Weights and adapters are how today's model carries Carlin;
 the memories are who Carlin is. **[F9]**
@@ -265,7 +297,7 @@ is earned. **The pilot always decides** which lock loosens and when; Carlin may 
 proposal, and never loosens one itself. An **opening** is one such loosened lock: an access beyond Carlin's
 default isolation, such as a folder, a website or a tool, granted explicitly by the pilot.
 
-## 9. Architecture
+## 10. Architecture
 
 The target shape, which the first step does not have to reach:
 
@@ -345,7 +377,7 @@ the previous base and adapters are kept until it is (F7).
 These measurements show whether the experts are specialising; whether a night is adopted is still decided
 by the morning exam (F6).
 
-## 10. First step
+## 11. First step
 
 The first working Carlin targets the hardware at hand: an **NVIDIA RTX 2080 with 8 GB of VRAM** and
 **32 GB of RAM**.
@@ -363,13 +395,13 @@ same size. The nights are there to make it grow.
 
 - **Base model**: **Moshi**, Kyutai's full-duplex speech-to-speech model. Its weights are published under
   CC-BY 4.0, so Kyutai is credited wherever Carlin's weights are described or shared (see References).
-- **Shape**: Moshi turned into a mixture of experts once, at the start (section 9).
-- **Languages**: Python and PyTorch for the core, day and night (section 9). Rust, through Kyutai's Rust
+- **Shape**: Moshi turned into a mixture of experts once, at the start (section 10).
+- **Languages**: Python and PyTorch for the core, day and night (section 10). Rust, through Kyutai's Rust
   engine, is an option for the voice loop if its latency requires it.
 
 The first step keeps the invariants of this document; only the architecture is simplified.
 
-## 11. Consciousness: a research question
+## 12. Consciousness: a research question
 
 Whether Carlin is, or could become, conscious is a **research question, not a promise**. This document does
 not claim it, the design is not justified by it, and nothing is promised to the pilot about it.
@@ -419,7 +451,7 @@ and tested.
 **Continuous activity** (ours; closest in the paper: RPT-1, algorithmic recurrence).
 
 - *In Carlin*: Carlin is always on; the slow clock keeps thinking between conversations (waking thought,
-  section 6), and the night keeps working while the pilot sleeps.
+  section 7), and the night keeps working while the pilot sleeps.
 - *We would observe*: activity between inputs that changes later behaviour: a thought formed while idle and
   used in the next conversation.
 - *We would doubt it if*: the activity is a loop with no effect on anything Carlin later does.
@@ -436,7 +468,7 @@ and tested.
 **How it is studied.** Observations are recorded as traces and tests, like anything else in Carlin. Under the
 golden rule, a claim about Carlin's consciousness is a hypothesis, never a validated training example.
 
-## 12. Life folder
+## 13. Life folder
 
 Carlin's **life folder** holds everything that is Carlin's own life: base weights, LoRA adapters, memory (the
 journal and the dream journal) and logs. It contains the pilot's private life and **never enters the
@@ -445,12 +477,12 @@ repository**. **[F12]**
 The repository holds the code that runs Carlin, never a Carlin. The `.gitignore` excludes the `life/` folder
 and, as a safety net, weight and database files anywhere in a working copy.
 
-## 13. Out of scope
+## 14. Out of scope
 
 - **Learning from Claude Code session transcripts** (JSONL): a later source of real traces, specified
   separately when it is taken up.
 
-## 14. Open questions
+## 15. Open questions
 
 To be settled by the specification or decision record of the piece of work that needs them:
 
@@ -468,7 +500,7 @@ To be settled by the specification or decision record of the piece of work that 
 - how waking thought detects that it is going round in circles;
 - whether the dream of a rejected night is still told and kept in the dream journal.
 
-## 15. References
+## 16. References
 
 Ideas are taken from these projects and papers; **no code and no text** is copied from them, whatever their
 licence. What a reading of Gustav and opentruffle suggests for Carlin is in [prior art](prior-art.md).
@@ -484,13 +516,13 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **"Learning through Discernment: when a small language model learns from user feedback on the job, and
   when it decays"** (arXiv 2611.23716): the polite-thanks trap behind section 5.
   <https://arxiv.org/abs/2611.23716>
-- **Moshi**, by **Kyutai**: the full-duplex speech-to-speech model Carlin starts from (section 10). Its
+- **Moshi**, by **Kyutai**: the full-duplex speech-to-speech model Carlin starts from (section 11). Its
   weights are licensed CC-BY 4.0, which requires crediting Kyutai. <https://github.com/kyutai-labs/moshi>,
   weights at <https://huggingface.co/kyutai/moshiko-pytorch-bf16>
 - **moshi-finetune**, by Kyutai: LoRA fine-tuning for Moshi, the first candidate for the nights' training.
   <https://github.com/kyutai-labs/moshi-finetune>
 - **"Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints"** (Komatsuzaki et al., arXiv
-  2212.05055, 2022): turning a dense model into a mixture of experts (section 9).
+  2212.05055, 2022): turning a dense model into a mixture of experts (section 10).
   <https://arxiv.org/abs/2212.05055>
 - **"QLoRA: Efficient Finetuning of Quantized LLMs"** (Dettmers et al., arXiv 2305.14314, 2023): adapters
   trained on a frozen 4-bit base. <https://arxiv.org/abs/2305.14314>
@@ -500,25 +532,31 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Albert Bandura, *Moral Disengagement: How People Do Harm and Live with Themselves*** (Worth Publishers,
   2016): why values change only in the open (section 2).
 - **Patrick Butlin, Robert Long et al., "Consciousness in Artificial Intelligence: Insights from the Science
-  of Consciousness"** (arXiv 2308.08708, 2023): the indicator properties of section 11.
+  of Consciousness"** (arXiv 2308.08708, 2023): the indicator properties of section 12.
   <https://arxiv.org/abs/2308.08708>
+- **Edmund L. Gettier, "Is Justified True Belief Knowledge?"** (Analysis 23(6), 121–123, 1963): being right
+  by luck is not knowing (section 6). <https://doi.org/10.1093/analys/23.6.121>
+- **Bertrand Russell, "Is There a God?"** (written in 1952, first published in his *Collected Papers*,
+  vol. 11, 1997): the teapot, and the burden of proof (section 6).
+- **Karl Popper, *The Logic of Scientific Discovery*** (1959; *Logik der Forschung*, 1934): falsifiability
+  (section 6).
 - **Marcus E. Raichle et al., "A default mode of brain function"** (PNAS 98(2), 676–682, 2001): the brain's
-  activity when no task holds it, behind waking thought (section 6). <https://doi.org/10.1073/pnas.98.2.676>
+  activity when no task holds it, behind waking thought (section 7). <https://doi.org/10.1073/pnas.98.2.676>
 - **Pierre-Yves Oudeyer and Frédéric Kaplan, "What is intrinsic motivation? A typology of computational
-  approaches"** (Frontiers in Neurorobotics 1:6, 2007): curiosity as a drive from within (section 6).
+  approaches"** (Frontiers in Neurorobotics 1:6, 2007): curiosity as a drive from within (section 7).
   <https://doi.org/10.3389/neuro.12.006.2007>
 - **Tore A. Nielsen et al., "Immediate and delayed incorporations of events into dreams: further replication
   and implications for dream function"** (Journal of Sleep Research 13, 327–336, 2004): the dream-lag effect
-  (section 7).
+  (section 8).
 - **J. Allan Hobson and Robert W. McCarley, "The brain as a dream state generator: an activation-synthesis
   hypothesis of the dream process"** (American Journal of Psychiatry 134(12), 1335–1348, 1977): the dream as a
-  story made out of the activity of sleep (section 7). <https://doi.org/10.1176/ajp.134.12.1335>
+  story made out of the activity of sleep (section 8). <https://doi.org/10.1176/ajp.134.12.1335>
 - **Edmond Goblot, "Le souvenir des rêves"** (Revue philosophique 42, 288–290, 1896): the dream composed at
-  the moment of waking (section 7).
+  the moment of waking (section 8).
 - **Björn Rasch et al., "Odor cues during slow-wave sleep prompt declarative memory consolidation"**
-  (Science 315, 1426–1429, 2007): targeted memory reactivation, behind the whispered theme (section 7).
+  (Science 315, 1426–1429, 2007): targeted memory reactivation, behind the whispered theme (section 8).
 
-## 16. Glossary
+## 17. Glossary
 
 - **Pilot**: the one person Carlin serves.
 - **Life goal**: "serve the pilot, and grow in order to serve the pilot better".
@@ -529,6 +567,9 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Trace**: a record of something that really happened during use: what the pilot said or did, what Carlin
   did, and the outcome.
 - **Evidence**: a real trace from the pilot or a passing test; nothing else (section 3).
+- **Critical toolkit**: the principles Carlin reasons with and the fallacies it spots, without using them
+  (section 6).
+- **Calibration**: how well Carlin's stated confidence matches how often it is right.
 - **One life**: Carlin's single thread of experience; no parallel conversations, and sessions it launches
   are tools, not other selves.
 - **Working memory**: the context, what Carlin holds in mind right now.
@@ -576,7 +617,7 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Off switch**: the pilot's shutdown, which Carlin can neither touch nor bypass. Being switched off is a
   general anaesthesia, not a death: a longer night.
 - **Indicator property**: a property that a scientific theory of consciousness links to consciousness, used
-  as a sign worth studying, never as proof (section 11).
+  as a sign worth studying, never as proof (section 12).
 - **Life folder**: the folder holding Carlin's weights, adapters, memory and logs; never in the
   repository.
 - **Fast clock / slow clock**: the real-time voice loop and the background thinking loop.
