@@ -28,6 +28,7 @@ def salience_of(heard: str) -> float:
 
 
 FORGET = "forget "
+MARKED = 0.3  # the fake Carlin keeps a dream only from this salience up
 
 
 class FakeModel(Model):
@@ -58,3 +59,9 @@ class FakeModel(Model):
         learnt = [lesson for lesson in adapters.lessons if not lesson.startswith(FORGET)]
         known = [item for item in (*self.knowledge, *learnt) if item not in forgotten]
         return "; ".join(known)
+
+    def tell_dream(self, traces: Sequence[str]) -> list[Recollection]:
+        told = [
+            Recollection(f"I dreamt that {trace}", Label.SURPRISE, salience_of(trace)) for trace in traces
+        ]
+        return [dream for dream in dict.fromkeys(told) if dream.salience >= MARKED]

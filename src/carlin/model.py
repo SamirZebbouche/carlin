@@ -56,3 +56,7 @@ class Model(ABC):
     @abstractmethod
     def answer(self, adapters: Adapters, prompt: str) -> str:
         """What Carlin, carried by ``adapters``, answers to an exam question."""
+
+    @abstractmethod
+    def tell_dream(self, traces: Sequence[str]) -> list[Recollection]:
+        """What Carlin, awake, tells itself it dreamed: only what marked it, with a label and a salience."""
