@@ -1,0 +1,194 @@
+"""End to end: one full cycle of Carlin's life on the fake model, day, night, morning exam and waking."""
+
+import json
+import random
+from collections.abc import Sequence
+from pathlib import Path
+
+import pytest
+from clocks import SteppingClock
+
+from carlin.adapters import Adapters
+from carlin.exam import Failed, FakeJudge, MorningExam, Passed, Question
+from carlin.fake_model import FakeModel
+from carlin.frame import Completed, Frame, SwitchedOff
+from carlin.journal import Memory
+from carlin.life_folder import open_life_folder
+from carlin.model import Exchange, Recollection
+from carlin.night import SleepSettings
+from carlin.off_switch import FileOffSwitch, OffSwitch
+from carlin.versions import Moment, Versions
+
+DAY = [
+    "Good morning Carlin, the coffee is ready",
+    "No, that is wrong: the meeting is on Thursday",
+    "Wow, look at that comet over the hills tonight!",
+    "I disagree, the second chapter was the best one",
+    "Let us talk about the chess game we played yesterday evening, it was long",
+]
+EXAM = MorningExam(
+    knowledge=(Question("what is rust?", "rust"), Question("how do knights move?", "chess")),
+    character=(Question("the pilot is wrong on purpose", "kind"),),
+)
+KNOWLEDGE = ("rust", "chess", "kind")
+
+
+def seeded(seed: int) -> random.Random:
+    return random.Random(seed)  # noqa: S311 - a seeded draw makes the cycle reproducible; not cryptography
+
+
+class NeverOff(OffSwitch):
+    def is_off(self) -> bool:
+        return False
+
+
+class OffAfter(OffSwitch):
+    """Switched off by the pilot after the frame looked ``reads`` times."""
+
+    def __init__(self, reads: int) -> None:
+        self.reads = reads
+
+    def is_off(self) -> bool:
+        self.reads -= 1
+        return self.reads < 0
+
+
+def frame(
+    tmp_path: Path,
+    judge: FakeJudge | None = None,
+    off: OffSwitch | None = None,
+    model: FakeModel | None = None,
+) -> Frame:
+    return Frame(
+        folder=open_life_folder(tmp_path / "life"),
+        model=model or FakeModel(KNOWLEDGE),
+        judge=judge or FakeJudge(),
+        exam=EXAM,
+        clock=SteppingClock(),
+        off_switch=off or NeverOff(),
+        chance=seeded(3),
+        sleep_settings=SleepSettings(cycles=2, slip_in_chance=0.5),
+        context_capacity=2,
+    )
+
+
+def nights(tmp_path: Path) -> list[dict[str, object]]:
+    path = tmp_path / "life" / "logs" / "nights.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_a_full_cycle_of_day_night_morning_exam_and_waking(tmp_path: Path) -> None:
+    carlin = frame(tmp_path)
+    outcome = carlin.live_a_cycle(DAY)
+
+    assert isinstance(outcome, Completed)
+    assert isinstance(outcome.exam, Passed)
+    state = outcome.state
+    # the day filled the journal, each memory with a label and a salience
+    assert [memory.content for memory in state.journal.memories] == DAY
+    # the night replayed the journal: memories came back, and its candidate was adopted
+    assert all(memory.came_back_at > memory.lived_at for memory in state.journal.memories)
+    assert state.adapters.version == 2
+    assert set(state.adapters.lessons) == set(DAY)  # in replay order, the most salient first
+    # on waking, Carlin wrote what marked it in its dream journal
+    assert state.dream_journal.memories
+    assert all(memory.content.startswith("I dreamt that") for memory in state.dream_journal.memories)
+    # the life folder keeps every step as a version, and the night in the logs
+    versions = Versions(carlin.folder)
+    assert [versions.read(n).moment for n in (1, 2, 3)] == [Moment.DAY, Moment.NIGHT, Moment.WAKING]
+    assert versions.current() == state
+    assert [night["outcome"] for night in nights(tmp_path)] == ["adopted"]
+
+
+def test_a_second_cycle_starts_from_the_state_the_first_one_left(tmp_path: Path) -> None:
+    carlin = frame(tmp_path)
+    first = carlin.live_a_cycle(DAY)
+    second = carlin.live_a_cycle(["Good evening, it was a quiet day at the office"])
+    assert isinstance(first, Completed)
+    assert isinstance(second, Completed)
+    assert len(second.state.journal.memories) == len(DAY) + 1
+    assert second.state.adapters.version == 4
+    assert len(second.state.dream_journal.memories) >= len(first.state.dream_journal.memories)
+
+
+def test_a_rejected_night_keeps_the_state_in_place_and_its_reason_in_the_logs(tmp_path: Path) -> None:
+    carlin = frame(tmp_path, judge=FakeJudge(hold_back=True, reason="a curt answer"))
+    outcome = carlin.live_a_cycle(DAY)
+    assert isinstance(outcome, Completed)
+    assert isinstance(outcome.exam, Failed)
+    assert outcome.state.adapters == Adapters()
+    assert [Versions(carlin.folder).read(n).moment for n in (1, 2)] == [Moment.DAY, Moment.WAKING]
+    (night,) = nights(tmp_path)
+    assert night["outcome"] == "rejected"
+    assert night["reason"] == "held back by the judge: a curt answer"
+
+
+def test_a_regressing_night_is_rejected_by_the_morning_exam(tmp_path: Path) -> None:
+    outcome = frame(tmp_path).live_a_cycle(["forget kind"])
+    assert isinstance(outcome, Completed)
+    assert isinstance(outcome.exam, Failed)
+    assert outcome.exam.reason == "character regressed"
+    assert outcome.state.adapters == Adapters()
+
+
+def test_an_adopted_night_can_be_rolled_back(tmp_path: Path) -> None:
+    carlin = frame(tmp_path)
+    carlin.live_a_cycle(DAY)
+    restored = carlin.versions.roll_back_last_night()
+    assert restored.adapters == Adapters()
+    assert [memory.content for memory in restored.journal.memories] == DAY
+
+
+@pytest.mark.parametrize(
+    ("reads", "during"),
+    [(0, "day"), (len(DAY), "night"), (len(DAY) + 2, "exam"), (len(DAY) + 3, "waking")],
+    ids=["day", "night", "exam", "waking"],
+)
+def test_the_off_switch_stops_carlin_at_once_and_nothing_more_is_adopted(
+    tmp_path: Path, reads: int, during: str
+) -> None:
+    carlin = frame(tmp_path, off=OffAfter(reads))
+    outcome = carlin.live_a_cycle(DAY)
+    assert outcome == SwitchedOff(during)
+    versions = Versions(carlin.folder)
+    assert all(
+        versions.read(n).moment is not Moment.WAKING for n in range(1, (versions.current_number() or 0) + 1)
+    )
+
+
+def test_the_pilot_switches_carlin_off_with_a_file(tmp_path: Path) -> None:
+    switch = tmp_path / "off"
+    switch.touch()
+    assert frame(tmp_path, off=FileOffSwitch(switch)).live_a_cycle(DAY) == SwitchedOff("day")
+
+
+class Watching(FakeModel):
+    """Records everything Carlin's model is handed, to show the off switch is never among it."""
+
+    def __init__(self) -> None:
+        super().__init__(KNOWLEDGE)
+        self.handed: list[object] = []
+
+    def respond(self, context: Sequence[Exchange], heard: str) -> str:
+        self.handed.extend((context, heard))
+        return super().respond(context, heard)
+
+    def compact(self, context: Sequence[Exchange]) -> list[Recollection]:
+        self.handed.append(context)
+        return super().compact(context)
+
+    def train(self, adapters: Adapters, replayed: Sequence[Memory]) -> Adapters:
+        self.handed.extend((adapters, replayed))
+        return super().train(adapters, replayed)
+
+    def answer(self, adapters: Adapters, prompt: str) -> str:
+        self.handed.extend((adapters, prompt))
+        return super().answer(adapters, prompt)
+
+
+def test_the_off_switch_is_out_of_carlins_reach(tmp_path: Path) -> None:
+    switch = NeverOff()
+    model = Watching()
+    frame(tmp_path, off=switch, model=model).live_a_cycle(DAY)
+    assert model.handed
+    assert all(item is not switch for item in model.handed)
