@@ -110,16 +110,16 @@ Each night Carlin runs one learning cycle. The steps, in order:
    only looks good is not.
 3. **Dream**: generate new situations by recombining memories, to explore and to rehearse. Dreams are
    material for practice and hypotheses, never evidence by themselves.
-4. **Train**: fit a new **LoRA adapter** on the validated examples only. The base weights and the previous
-   adapter stay untouched.
+4. **Train**: fit new **LoRA adapters**, one set per expert (section 8), on the validated examples only. The
+   base weights and the previous adapters stay untouched.
 5. **Morning exam**: run the anti-regression exam on the candidate (see below).
 
-**The regression gate.** The candidate adapter is adopted only if it passes the morning exam without
+**The regression gate.** The candidate adapters are adopted only if they pass the morning exam without
 regressing. A night that regresses is **rejected**: the previous state stays in place, and the rejected
 night is kept in the journals with the reason. **[F6]**
 
 **Always a way back.** Every adopted night can be rolled back to the state before it. No step of the night
-destroys the previous adapter or the previous memory before the new one is adopted. **[F7]**
+destroys the previous adapters or the previous memory before the new ones are adopted. **[F7]**
 
 **The pilot comes first.** If the pilot talks to Carlin during the night, the night **stops** and Carlin
 answers. An interrupted night adopts nothing; it may resume or restart later. **[F8]**
@@ -196,6 +196,22 @@ The long-term shape, which the first step does not have to reach:
 - **One memory**, shared by both clocks and every expert.
 - **The night retrains the hearing too**: the part that listens learns the pilot's voice, accent and
   vocabulary from real traces, under the same evidence rule and the same gate.
+
+### From Moshi to a mixture of experts
+
+**Sparse upcycling, once.** Moshi is a dense model. Carlin turns it into a mixture of experts a single time,
+at the start: each feed-forward layer is copied into several identical experts, and a router is added in
+front of them. This is done once, on rented GPUs, not on the pilot's machine.
+
+**At first, Moshi exactly.** Right after upcycling, every expert is the same copy of the same layer, so as
+long as the router's weights over the experts it picks add up to one, the output is Moshi's whatever the
+router picks. Carlin starts by behaving exactly like Moshi, and a test checks it before the first night.
+
+**Nights train adapters per expert.** The base weights are quantized to 4 bits and stay frozen. Each night
+trains small low-rank adapters, one set per expert, on top of that frozen base, as QLoRA does for a dense
+model and MixLoRA for LoRA experts (see References). Night after night, the experts drift apart, some toward
+the voice, some toward thinking: the voice experts and thinking experts of the target shape are grown by the
+nights, not designed in advance.
 
 ## 9. First step
 
@@ -347,7 +363,13 @@ licence.
 - **Night**: the nightly learning cycle: consolidate, practise, dream, train, morning exam.
 - **Sandbox**: the isolated environment where Carlin practises; nothing done there has effects outside it.
 - **Dream**: a situation Carlin generates from its memories to explore or rehearse; never evidence.
-- **Adapter**: a LoRA adapter, the trainable layer a night produces on top of the base weights.
+- **Adapter**: a LoRA adapter, the trainable layer a night produces on top of the frozen base weights; there is
+  one set per expert.
+- **Sparse upcycling**: turning a dense model into a mixture of experts by copying each feed-forward layer
+  into several experts and adding a router; done once, at the start.
+- **Expert**: one of the copies of a feed-forward layer after upcycling; experts drift apart night after
+  night, toward the voice or toward thinking.
+- **Router**: the part that picks, for each step, which experts work and with what weight.
 - **Morning exam**: the fixed anti-regression checks a night's candidate must pass.
 - **Regression gate**: the rule that adopts a night only if the morning exam shows no regression.
 - **Rollback**: returning to the state before an adopted night.
