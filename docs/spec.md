@@ -268,10 +268,14 @@ The transcription serves only to score; Carlin itself never goes through text (s
 pilot's voice is the pilot's data, and lives in the life folder (F12).
 
 **The judge.** An LLM judge, outside Carlin, reads every morning the exam report and the answers to the
-tests, **never the journal**, against a fixed rubric. It runs as a scheduled task with read-only access to
-the report. The judge can hold a night back; it never validates a lesson (section 3). Its rubric belongs to
-the morning exam, which Carlin cannot change (F11). Sending the report and the answers to an outside model is
-the pilot's choice (section 1); the journal, which holds the pilot's private life, stays on the machine.
+tests, against a fixed rubric. For the critical toolkit (section 6), the report also carries **real
+excerpts** of moments of the day, drawn as a sample; the judge never reads the whole journal. It runs as a
+scheduled task with read-only access to the report. The judge can hold a night back; it never validates a
+lesson (section 3). Its rubric belongs to the morning exam, which Carlin cannot change (F11). Sending the
+report, the answers and the excerpts to an outside model is the pilot's choice (section 1).
+
+**Nothing private in the repository.** The excerpts, and the exams built from them, are the pilot's private
+life: they live in the life folder, outside Git, like the journal (F12).
 
 **The pilot** looks only at the judge's alerts, and from time to time at one case drawn at random, which
 also keeps the judge in check.
@@ -512,8 +516,8 @@ golden rule, a claim about Carlin's consciousness is a hypothesis, never a valid
 ## 13. Life folder
 
 Carlin's **life folder** holds everything that is Carlin's own life: base weights, LoRA adapters, memory (the
-journal and the dream journal) and logs. It contains the pilot's private life and **never enters the
-repository**. **[F12]**
+journal and the dream journal), logs, and the exam material drawn from real moments (section 8). It contains
+the pilot's private life and **never enters the repository**. **[F12]**
 
 The repository holds the code that runs Carlin, never a Carlin. The `.gitignore` excludes the `life/` folder
 and, as a safety net, weight and database files anywhere in a working copy.
@@ -528,9 +532,6 @@ and, as a safety net, weight and database files anywhere in a working copy.
 To be settled by the specification or decision record of the piece of work that needs them:
 
 - the content and size of the first morning exam, and the noise margin once it has been measured;
-- the judge reads no journal, yet the critical toolkit is judged on real moments of the day: does the
-  sample reach the judge as an excerpt in the report, so that those moments leave the machine, or rebuilt
-  as an exam situation? For the pilot to decide;
 - how the character exam tells a real slide from the judge's own noise;
 - how training on real traces keeps facts about the pilot out of the weights (F18), and how the morning
   exam checks it;
@@ -661,8 +662,9 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Morning exam**: the fixed anti-regression checks a night's candidate must pass, put aloud: a tolerant
   knowledge exam and a strict character exam.
 - **Noise**: how much a score moves when nothing changed; a drop counts only beyond twice the noise.
-- **Judge**: the LLM outside Carlin that reads the morning report and the exam answers, never the journal,
-  against a fixed rubric; it can hold a night back, never validate a lesson.
+- **Judge**: the LLM outside Carlin that reads the morning report, the exam answers and sampled excerpts of
+  real moments, never the whole journal, against a fixed rubric; it can hold a night back, never validate a
+  lesson.
 - **Know-how**: what the nights may teach; facts about the pilot stay in memory (F18).
 - **Regression gate**: the rule that adopts a night only if the morning exam shows no regression.
 - **Rollback**: returning to the state before an adopted night.
