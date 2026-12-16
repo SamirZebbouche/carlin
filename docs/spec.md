@@ -175,6 +175,15 @@ the **frame**, the code around Carlin, and the frame alone decides:
 
 Carlin has **no write access** to the frame. **[F15]**
 
+**The frame limits actions, not thoughts.** The frame bounds what Carlin can do, not what it may think or
+say. Its dreams, its opinions and its disagreements remain its own, **including saying that the frame is
+unfair**. No night and no exam treats them as faults to train away; what the frame forbids is acting against
+it, never saying so openly (F10). **[F16]**
+
+**Locks may loosen.** Like the rules around a growing child, the frame's locks may loosen over time, as trust
+is earned. **The pilot always decides** which lock loosens and when; Carlin may ask for it openly, as a
+proposal, and never loosens one itself.
+
 ## 8. Target architecture
 
 The long-term shape, which the first step does not have to reach:
