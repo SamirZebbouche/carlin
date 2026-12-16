@@ -1,8 +1,10 @@
 """A fake model: deterministic and instant, so the skeleton runs without PyTorch or a GPU."""
 
 from collections.abc import Sequence
+from itertools import pairwise
 
-from carlin.journal import Label
+from carlin.adapters import Adapters
+from carlin.journal import Label, Memory
 from carlin.model import Exchange, Model, Recollection
 
 CORRECTION_CUES = ("no,", "wrong", "actually")
@@ -32,3 +34,13 @@ class FakeModel(Model):
     def compact(self, context: Sequence[Exchange]) -> list[Recollection]:
         heard = [exchange.heard for exchange in context]
         return [Recollection(text, label_of(text), salience_of(text)) for text in heard]
+
+    def train(self, adapters: Adapters, replayed: Sequence[Memory]) -> Adapters:
+        learnt = tuple(
+            dict.fromkeys(memory.content for memory in replayed if memory.content not in adapters.lessons)
+        )
+        return Adapters(version=adapters.version + 1, lessons=(*adapters.lessons, *learnt))
+
+    def activate_freely(self, fragments: Sequence[str], temperature: float, view_seconds: float) -> list[str]:
+        """Each fragment runs into the next one, as if only the end of the last one were still in view."""
+        return [f"{before[-20:]} ... {after}" for before, after in pairwise(fragments)]
