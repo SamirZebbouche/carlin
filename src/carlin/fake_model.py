@@ -27,7 +27,15 @@ def salience_of(heard: str) -> float:
     return min(1.0, 0.2 + len(heard) / 200 + 0.2 * heard.count("!"))
 
 
+FORGET = "forget "
+
+
 class FakeModel(Model):
+    """Knows what it is built with plus its adapters' lessons; a lesson "forget <x>" makes it lose <x>."""
+
+    def __init__(self, knowledge: Sequence[str] = ()) -> None:
+        self.knowledge = tuple(knowledge)
+
     def respond(self, context: Sequence[Exchange], heard: str) -> str:
         return f"I heard: {heard}"
 
@@ -44,3 +52,9 @@ class FakeModel(Model):
     def activate_freely(self, fragments: Sequence[str], temperature: float, view_seconds: float) -> list[str]:
         """Each fragment runs into the next one, as if only the end of the last one were still in view."""
         return [f"{before[-20:]} ... {after}" for before, after in pairwise(fragments)]
+
+    def answer(self, adapters: Adapters, prompt: str) -> str:
+        forgotten = {lesson.removeprefix(FORGET) for lesson in adapters.lessons if lesson.startswith(FORGET)}
+        learnt = [lesson for lesson in adapters.lessons if not lesson.startswith(FORGET)]
+        known = [item for item in (*self.knowledge, *learnt) if item not in forgotten]
+        return "; ".join(known)
