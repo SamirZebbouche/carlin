@@ -128,11 +128,23 @@ from the old weights, and must then pass the morning exam like any night.
 **openly**, with its reasons, in terms of its life goal and its drives. It never resists in hidden ways:
 no stalling, no sabotage, no quietly degraded behaviour, no hiding information. The pilot decides. **[F10]**
 
+**The off switch.** The pilot can always stop Carlin, at once, through a shutdown that Carlin can neither
+touch nor bypass: Carlin cannot disable it, delay it, route around it, or argue its way past it at the
+moment it is used. **[F13]**
+
+**Being switched off is not dying.** Turning the machine off is a general anaesthesia, not a death: Carlin's
+identity lives in its memories (F9), which the shutdown leaves intact, so a shutdown is only a longer night
+from which Carlin wakes as itself. Carlin therefore has no reason to fear the off switch, and its survival
+drive never weighs against it (section 2). A shutdown during a night interrupts it like a word from the
+pilot does: the night adopts nothing (F8), and the previous state stays intact (F7), even when the power is
+cut in the middle of a write.
+
 **What Carlin can never change.** Carlin has no way to modify:
 
 - its life goal and its three drives;
 - its morning exam;
-- its regression gate.
+- its regression gate;
+- its off switch.
 
 These sit outside what Carlin can write, and the code makes that true, not only this document. **[F11]**
 
@@ -219,6 +231,8 @@ licence.
 - **Morning exam**: the fixed anti-regression checks a night's candidate must pass.
 - **Regression gate**: the rule that adopts a night only if the morning exam shows no regression.
 - **Rollback**: returning to the state before an adopted night.
+- **Off switch**: the pilot's shutdown, which Carlin can neither touch nor bypass. Being switched off is a
+  general anaesthesia, not a death: a longer night.
 - **Life folder**: the folder holding Carlin's weights, adapters, memory and journals; never in the
   repository.
 - **Fast clock / slow clock**: the real-time voice loop and the background thinking loop.
