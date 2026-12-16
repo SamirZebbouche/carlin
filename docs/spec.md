@@ -213,6 +213,29 @@ model and MixLoRA for LoRA experts (see References). Night after night, the expe
 the voice, some toward thinking: the voice experts and thinking experts of the target shape are grown by the
 nights, not designed in advance.
 
+### Where the experts live
+
+- **Active experts on the GPU**: the experts the router is using sit in the 8 GB of VRAM.
+- **Inactive experts in RAM**: the others wait in the 32 GB of RAM and move to the GPU when they are needed.
+- **Short night**: when a night's training does not fit in VRAM, it spills into RAM. The night still runs,
+  more slowly, and digests fewer examples. The **number of examples digested** is measured every night and
+  kept in the journals, so short nights show.
+
+### Three horizons of learning
+
+- **Short term, the context**: what Carlin holds in the current conversation.
+- **Medium term, the adapters**: what the recent nights taught.
+- **Long term, the merged weights**: what weight consolidation made permanent.
+
+**Weight consolidation.** Periodically, not every night, the adapters are folded into the weights: the 4-bit
+base is dequantised to 16 bits in RAM, the adapters are merged into it, and the result is quantised back to 4
+bits. The merged weights become the new frozen base, and the following nights train new adapters on top of
+it. Weight consolidation is a change like a night: it is adopted only if it passes the morning exam (F6), and
+the previous base and adapters are kept until it is (F7).
+
+**These horizons describe what the model has learned, not who Carlin is.** Identity still lives in the memory
+(F9): weights, merged or not, can be rebuilt from the memory on a new model, never the other way round.
+
 ## 9. First step
 
 The first working Carlin targets the hardware at hand: an **NVIDIA RTX 2080 with 8 GB of VRAM** and
@@ -370,6 +393,10 @@ licence.
 - **Expert**: one of the copies of a feed-forward layer after upcycling; experts drift apart night after
   night, toward the voice or toward thinking.
 - **Router**: the part that picks, for each step, which experts work and with what weight.
+- **Short night**: a night whose training spilled from VRAM into RAM, and so digested fewer examples.
+- **Weight consolidation**: folding the adapters into the base weights (dequantise to 16 bits, merge,
+  quantise back to 4 bits), periodically and under the morning exam. Not to be confused with the night's
+  first step, which consolidates the day's traces into memory.
 - **Morning exam**: the fixed anti-regression checks a night's candidate must pass.
 - **Regression gate**: the rule that adopts a night only if the morning exam shows no regression.
 - **Rollback**: returning to the state before an adopted night.
