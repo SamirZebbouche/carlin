@@ -267,6 +267,10 @@ the text stream it produces alongside its speech; the form is scored on the soun
 The transcription serves only to score; Carlin itself never goes through text (section 11). The clone of the
 pilot's voice is the pilot's data, and lives in the life folder (F12).
 
+**Written, spoken and seen, in time.** The exam grows with Carlin's hands and senses: written, on the inner
+monologue, where its tool calls are written; spoken, on the voice; and seen, on images, then short
+sequences, once the eyes come (section 10).
+
 **The judge.** An LLM judge, outside Carlin, reads every morning the exam report and the answers to the
 tests, against a fixed rubric. For the critical toolkit (section 6), the report also carries **real
 excerpts** of moments of the day, drawn as a sample; the judge never reads the whole journal. It runs as a
@@ -452,6 +456,34 @@ the previous base and adapters are kept until it is (F7).
 These measurements show whether the experts are specialising; whether a night is adopted is still decided
 by the morning exam (F6).
 
+### Hands: acting through tool calls
+
+Carlin acts on its environment with its hands, not with its voice.
+
+- **Tool calls in the inner monologue**: Carlin calls a tool by writing the call in its inner monologue, the
+  text stream Moshi produces alongside its speech; it never speaks a command aloud. What the tool returns
+  comes back as text injected into its context: a tool's result, read by the one "I" (section 7).
+- **Talking while acting**: Carlin keeps talking while an action runs. A long action goes to the background,
+  and Carlin talks about it when its result arrives: beyond about three seconds, waiting for a result
+  degrades a full-duplex conversation (MoshiRAG).
+- **Every tool is an opening**: each tool is granted explicitly by the pilot (section 9), and runs inside
+  Carlin's isolated WSL2 (section 11). The night has no tools (F17).
+- **Not a cascade**: Carlin still hears and speaks with one speech-to-speech model (section 11); text is only
+  how its hands work and how their results come back.
+
+### Eyes, later: an optional vision module
+
+Vision comes in a second stage.
+
+- **A separate, optional module**: the eyes are a module apart from the mixture of experts, which runs
+  without them; they are never merged into the published blank mixture of experts (F19).
+- **Feasibility first, with MoshiVis as it is**: the first trial uses MoshiVis, Kyutai's Moshi that talks
+  about images, unchanged and for local use only. Its image encoder comes from PaliGemma 2 and falls under
+  the Gemma terms of use, unlike the rest of its weights (CC-BY 4.0).
+- **An openly licensed encoder before any publication**: if the trial works, that encoder is replaced by one
+  under an open licence before anything that involves vision is published.
+- **A video is a series of sampled images**: Carlin sees a video as images taken from it at intervals.
+
 ## 11. First step
 
 The first working Carlin targets the hardware at hand: an **NVIDIA RTX 2080 with 8 GB of VRAM** and
@@ -588,6 +620,9 @@ To be settled by the specification or decision record of the piece of work that 
 - how the deterministic split groups the intermediate neurons into slices: contiguous ranges, or neurons
   that fire together, as MoEfication clusters them;
 - how many slices the router ends up activating at each step, and how fast it gets there;
+- which tools the pilot opens first, and how Carlin learns to write a tool call in its inner monologue;
+- which openly licensed image encoder replaces PaliGemma 2's, and how the vision module plugs into Carlin
+  without entering the mixture of experts;
 - which licence the blank mixture of experts is published under (CC-BY 4.0, like Moshi, being the simplest),
   and whether it is published in 16 bits, before the 4-bit quantisation, or in both.
 
@@ -600,8 +635,13 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   <https://github.com/gut-engel/gustav>
 - **opentruffle**: a private, always-on AI that turns the day's corrections into nightly fine-tuning,
   promoted only after evaluation. Licensed AGPL-3.0. <https://github.com/cgaspart/opentruffle>
-- **MoshiRAG**: asynchronous knowledge retrieval for a full-duplex speech model (arXiv 2604.12928).
+- **MoshiRAG**: asynchronous knowledge retrieval for a full-duplex speech model (arXiv 2604.12928); its
+  README notes that delays beyond three seconds hurt the answers (section 10).
   <https://github.com/kyutai-labs/moshi-rag>
+- **MoshiVis**, by Kyutai: Moshi conversing about images (arXiv 2503.15633). Its weights are CC-BY 4.0,
+  except its image encoder, taken from PaliGemma 2 (arXiv 2412.03555), which falls under the Gemma terms of
+  use (section 10). <https://github.com/kyutai-labs/moshivis>, Gemma terms at
+  <https://ai.google.dev/gemma/terms>
 - **AmphionLive**: an open full-duplex voice agent with a fast spoken frontend and a slower background
   agent (arXiv 2612.13684). <https://github.com/AmphionTeam/AmphionLive>
 - **"Learning through Discernment: when a small language model learns from user feedback on the job, and
@@ -687,6 +727,12 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   Carlin, anticipating, linking, driven by curiosity.
 - **Opening**: an access beyond Carlin's default isolation (a folder, a website, a tool), granted
   explicitly by the pilot.
+- **Inner monologue**: the text stream Moshi produces alongside its speech; where Carlin writes its tool
+  calls, and where the substance of an answer can be scored.
+- **Tool call**: an action Carlin writes in its inner monologue, through a tool the pilot opened; its result
+  comes back as text in Carlin's context.
+- **Vision module**: Carlin's eyes, a separate and optional module that comes later; never merged into the
+  published blank mixture of experts.
 - **Night**: Carlin's sleep, sealed from every access: sleep cycles of faithful replay and free activation,
   then the morning exam.
 - **Faithful replay**: the first phase of a sleep cycle, replaying the journal as it was; sorting,
