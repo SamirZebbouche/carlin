@@ -6,4 +6,3 @@ CLAUDE.md
 .github/workflows/
 .githooks/
 LICENSE
-docs/spec.md

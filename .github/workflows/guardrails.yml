@@ -1,0 +1,28 @@
+name: Guardrails
+
+# A workflow of its own, so that setting or removing the guardrails-ack label reruns this job alone,
+# not the whole CI.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  guarded-paths:
+    # This job's name is a status check required on main: keep it stable.
+    name: guarded-paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the guard compares the pull request with its base
+          persist-credentials: false
+
+      - name: Guarded paths
+        env:
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: python3 .githooks/guardrails.py ci

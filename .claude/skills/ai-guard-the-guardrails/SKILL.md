@@ -89,4 +89,6 @@ Not worth it for a short-lived prototype or a project where every change is revi
 <!-- /ai-core:ai-guard-the-guardrails -->
 
 ## In this project
-Guarded paths: `CLAUDE.md`, `.claude/`, `.github/workflows/`, `.githooks/`, `LICENSE`, `docs/spec.md`.
+Guarded paths: `CLAUDE.md`, `.claude/`, `.github/workflows/`, `.githooks/`, `LICENSE`.
+`docs/spec.md` is not guarded: its founding invariants [Fn] are declared sensitive in git-action-gate, so a
+pull request that touches them waits for the pilot's merge, without asking at every edit in a session.

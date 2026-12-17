@@ -21,7 +21,7 @@ from guardrails import (
     session_main,
 )
 
-GUARDED = ("CLAUDE.md", ".claude/", ".github/workflows/", ".githooks/", "LICENSE", "docs/spec.md")
+GUARDED = ("CLAUDE.md", ".claude/", ".github/workflows/", ".githooks/", "LICENSE")
 WORD = "zorblax"  # a made-up denylist word: tests never use a real one
 
 
@@ -97,14 +97,15 @@ def test_comments_and_blank_lines_are_not_guarded_paths() -> None:
 @pytest.mark.parametrize(
     "path",
     ["CLAUDE.md", ".claude/settings.json", ".claude/skills/a/SKILL.md", ".github/workflows/ci.yml",
-     ".githooks/pre-push", "LICENSE", "docs/spec.md", "docs\\spec.md"],
+     ".githooks/pre-push", "LICENSE", ".github\\workflows\\ci.yml"],
 )  # fmt: skip
 def test_a_guardrail_is_guarded(path: str) -> None:
     assert is_guarded(path, GUARDED)
 
 
 @pytest.mark.parametrize(
-    "path", ["README.md", "docs/development.md", ".claudeignore", "LICENSE.txt", "tools/CLAUDE.md"]
+    "path",
+    ["README.md", "docs/development.md", "docs/spec.md", ".claudeignore", "LICENSE.txt", "tools/CLAUDE.md"],
 )
 def test_an_ordinary_file_is_not_guarded(path: str) -> None:
     assert not is_guarded(path, GUARDED)
