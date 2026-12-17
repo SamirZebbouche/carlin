@@ -26,7 +26,7 @@ uv run pytest
 uv run python tools/check_private_data.py
 ```
 
-CI runs them in one job named `checks`, the status check required on `main`.
+CI runs them in one job named `checks`, a status check required on `main`.
 
 ## Private data
 
@@ -38,14 +38,16 @@ enforced before a push, by a local hook, and never enters the repository.
 
 ## Guarded paths
 
-Some files are the repository's guardrails: the agent instructions and settings, the hooks, CI, the licence
-and the specification's founding invariants. `.githooks/guarded-paths.txt` lists them, the single source
-read by `.githooks/guardrails.py`. Three guards make changing one a conscious act of the pilot:
+Some files are the repository's guardrails: the agent instructions and settings, the hooks, CI and the
+licence. `.githooks/guarded-paths.txt` lists them, the single source read by `.githooks/guardrails.py`.
+Three guards make changing one a conscious act of the pilot:
 
 - **In an agent session**, a `PreToolUse` hook (`.claude/settings.json`) asks the pilot before any edit to a
   guarded path. When it cannot read the tool call, it asks too.
-- **In CI**, the `Guarded paths` step fails a pull request that changes a guarded path until the pilot sets
-  the `guardrails-ack` label on it. Only the pilot acknowledges: an agent never sets that label.
+- **In CI**, the `guarded-paths` job, a status check required on `main`, fails a pull request that changes a
+  guarded path until the pilot sets the `guardrails-ack` label on it. It runs in a workflow of its own
+  (`.github/workflows/guardrails.yml`), so setting or removing the label reruns this job alone. Only the
+  pilot acknowledges: an agent never sets that label.
 - **Before a push**, the `pre-push` hook refuses a push to `main`, and a push whose new commits (diff, file
   names, messages) or branch name hold a word of the pilot's denylist. It reports where, never the word.
 
