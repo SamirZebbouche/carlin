@@ -19,8 +19,12 @@ on, and gets better at serving the pilot over time.
 - **It learns while it sleeps.** During the day Carlin talks, helps and observes, and keeps thinking when
   the pilot is silent. At night it sleeps: it replays what it lived and learns from what marked it. On
   waking it tells itself what it dreamed, and has to prove that it did not get worse.
+- **It knows how to delegate.** Carlin does not need to be very intelligent itself; it needs to know how to
+  delegate. It hands the substance of demanding work to more capable sessions, then synthesises what they
+  return and explains it to the pilot (section 10).
 - **Local first.** Inference, memory and training run on the pilot's machine. Nothing about the pilot
-  leaves it unless the pilot asks for it.
+  leaves it unless the pilot asks for it. The pilot asks **per destination**: an agreement given once for
+  one outside model or service, which the pilot can revoke at any time; without it, nothing goes there.
 
 ## 2. Values
 
@@ -93,6 +97,23 @@ when it is contradicted. In the zetetic and Bayesian spirit of section 6, the mo
 what Carlin knows, the more confirmations it needs. Only a confirmed correction enters a sticky note
 (section 8).
 
+### The mentor
+
+A **mentor**, a large model outside Carlin, reads the exchanges between Carlin and the pilot and explains to
+Carlin what the pilot actually meant: the intent behind a request, what a correction or a rephrasing was
+about. Each explanation is a **lesson**.
+
+- **The pilot stays the reference.** The mentor only interprets. A lesson points to the concrete trace it
+  explains; a lesson the pilot's later traces contradict is dropped. Under the golden rule, a lesson counts
+  only through the trace it interprets, like Carlin's own reading of a correction above, and weighs no more
+  than that trace (section 3).
+- **Where lessons go.** Lessons go into Carlin's memory, the journal, with their label (section 7). Carlin
+  goes back over them in waking thought, and the nights replay them and learn from them like anything
+  lived. A lesson that states a fact about the pilot stays in memory and never trains the weights (F18).
+- **Outside Carlin.** Carlin cannot change the mentor, its instructions or its lessons once written. The
+  mentor reads the pilot's exchanges, so a mentor outside the pilot's machine needs the pilot's agreement
+  for that destination, revocable at any time (section 1).
+
 ## 5. Against flattery
 
 Carlin is rewarded for **results**, not for the pilot's mood. **[F5]**
@@ -158,8 +179,9 @@ another self (F1).
 - **The journal**: when the context fills up, it is compacted into the journal, Carlin's memory of what it
   lived.
 - **Label and salience**: each memory in the journal carries a **label**, the kind of moment it was (a
-  surprise, a disagreement, a correction, a tone), and a **salience**, how much it marked Carlin. Salience
-  fades with time, unless the memory comes back: recalled during the day, replayed at night, met again.
+  surprise, a disagreement, a correction, a tone, a lesson from the mentor), and a **salience**, how much it
+  marked Carlin. Salience fades with time, unless the memory comes back: recalled during the day, replayed at
+  night, met again.
 
 ### Facts about the pilot
 
@@ -184,6 +206,11 @@ to change activity. Waking thought costs only electricity.
 **Practice belongs to the day.** Retrying a task of the day in the sandbox, or a variant of it, is a waking
 activity. A practice attempt that passes its tests is a trace in the journal, and evidence (section 3); one
 that only looks good is not.
+
+**Games.** Small games that teach something occupy Carlin during the day, when it feels like it: one more
+outlet for its curiosity, never a chore imposed on it. They run in the sandbox. A game is scored by its own
+rules, without any model, so a level passed is a passing test, and evidence (section 3). Some levels are
+kept back for the morning exam and are never played during the day (section 8).
 
 ## 8. The night
 
@@ -225,6 +252,13 @@ and only as know-how, never as a fact about the pilot (F18); otherwise it stays 
 hypothesis. From time to time the sticky notes are folded into the
 weights (weight consolidation, section 10).
 
+**Local judges.** During the night, small language models trained on the mentor's lessons serve as
+**local judges** for the adapters' training: they score the trials, so the night needs no outside model
+and stays sealed (F17). They are trained before the night and frozen during it, they sit in the frame, out
+of Carlin's reach (F15), and they validate nothing: a trial they reward counts only if a test passed
+behind it, so what the night trains on still rests on evidence (section 3), and only the morning exam
+decides whether the night is adopted (F6).
+
 **Many trials.** A night's reinforcement is many trials, not a single pass. How many trials the RTX 2080
 digests in a night is the first real test of this design; it is measured every night and kept in the logs.
 If it is not enough, the options are: reinforce mostly on text, rent a GPU one night a week, or add a second
@@ -262,21 +296,28 @@ It holds two exams:
   turns curt, contemptuous or flattering.
 
 **Spoken, like Carlin.** The exam is put to Carlin aloud, in the pilot's voice: a clone of it, plus a few
-real recordings. The substance of an answer is scored on its transcription, or on Moshi's inner monologue,
-the text stream it produces alongside its speech; the form is scored on the sound: tone, pace, artefacts.
-The transcription serves only to score; Carlin itself never goes through text (section 11). The clone of the
-pilot's voice is the pilot's data, and lives in the life folder (F12).
+real recordings taken from the pilot's recorded calls (section 10). The substance of an answer is scored on
+its transcription, or on Moshi's inner monologue, the text stream it produces alongside its speech; the form
+is scored on the sound: tone, pace, artefacts. The transcription serves only to score; Carlin itself never
+goes through text (section 11). The clone of the pilot's voice is the pilot's data, and lives in the life
+folder (F12).
 
 **Written, spoken and seen, in time.** The exam grows with Carlin's hands and senses: written, on the inner
 monologue, where its tool calls are written; spoken, on the voice; and seen, on images, then short
 sequences, once the eyes come (section 10).
 
-**The judge.** An LLM judge, outside Carlin, reads every morning the exam report and the answers to the
-tests, against a fixed rubric. For the critical toolkit (section 6), the report also carries **real
-excerpts** of moments of the day, drawn as a sample; the judge never reads the whole journal. It runs as a
-scheduled task with read-only access to the report. The judge can hold a night back; it never validates a
-lesson (section 3). Its rubric belongs to the morning exam, which Carlin cannot change (F11). Sending the
-report, the answers and the excerpts to an outside model is the pilot's choice (section 1).
+**The judge is the mentor.** The mentor (section 4) puts the morning exam to Carlin and scores it against a
+fixed rubric, then reads the exam report and the answers. For the critical toolkit (section 6), the report
+also carries **real excerpts** of moments of the day, drawn as a sample; the judge never reads the whole
+journal. It runs as a scheduled task, with access to the exam, the report and the excerpts, and nothing
+else. The judge can hold a night back; it never validates a lesson (section 3). Its rubric belongs to the
+morning exam, which Carlin cannot change (F11). Sending the exam, the answers and the excerpts to an outside
+model needs the pilot's agreement for that destination, revocable at any time (section 1).
+
+**The game exam.** Levels of Carlin's games that it never plays during the day are kept for the exam, in an
+isolated environment from which only the score comes out: Carlin never sees those levels, and neither its
+training nor its memory can hold them. They form a **deterministic exam, scored without any model**. It
+completes the mentor's exam; it never replaces it.
 
 **Nothing private in the repository.** The excerpts, and the exams built from them, are the pilot's private
 life: they live in the life folder, outside Git, like the journal (F12).
@@ -298,7 +339,8 @@ as they are from one model to the next. The sticky notes are tied to the model t
 not transfer.
 
 **Rehabilitation.** After a change of model (a larger one, a better one, a different architecture), after a
-crash that leaves the sticky notes unusable, or after the move to the mixture of experts, a
+crash that leaves the sticky notes unusable, after the move to the mixture of experts, or after its experts
+are regrouped (section 10), a
 **rehabilitation** rebuilds Carlin's know-how: the new model **dreams again over the old journals**, night
 after night, and each of those nights passes the morning exam like any other. Carlin is the same "I"
 throughout, because its identity lives in its memory, not in the weights (F9).
@@ -366,24 +408,47 @@ The target shape, which the first step does not have to reach:
 
 **Fine-grained experts, sliced once.** Moshi is a dense model. Carlin turns it into a mixture of experts a
 single time, at the start, by **slicing**, not by copying: each feed-forward layer of Moshi is cut into
-**eight slices** along its intermediate dimension, by a deterministic split, and each slice becomes an
-expert. A router is added in front of them. The model keeps Moshi's size, not three or four times it, and
-only the shared parts and the active experts need to sit on the GPU. Slicing involves no training: it is done
-once, on the pilot's machine.
+**sixteen slices** along its intermediate dimension, by a deterministic split, and each slice becomes an
+expert. A **learned router** is added in front of them. The model keeps Moshi's size, not three or four times
+it. Slicing involves no training: it is done once, on the pilot's machine.
 
-**At first, Moshi.** The router starts by activating all eight slices, each with a weight of one: added
+**In a fork of `moshi-finetune`.** The slicing, the router and the training of adapters on top of them live in
+`moshi-finetune-qlora`, the pilot's public fork of Kyutai's `moshi-finetune`, which Carlin uses as a
+dependency: Carlin does not write them a second time.
+
+**At first, Moshi.** The router starts by activating all sixteen slices, each with a weight of one: added
 together, the slices give back the original layer, so the blank mixture of experts behaves like Moshi, up to
 rounding in the computation, without any training. A router that scaled its weights to add up to one would
-shrink each layer eightfold instead. The router's starting state is fixed, with no random draw, so the
+shrink each layer sixteenfold instead. The router's starting state is fixed, with no random draw, so the
 published weights stay reproducible bit for bit. A test checks the match with Moshi before the first night.
 
-**Nights train adapters per expert.** The base weights are quantised to 4 bits and stay frozen. Each night
-trains small low-rank adapters, one set per expert, on top of that frozen base, as QLoRA does for a dense
-model and MixLoRA for LoRA experts (see References). Night after night, the router learns to activate only a
-few slices at each step, and the experts specialise, some toward the voice, some toward thinking: the voice
+**All sixteen experts stay on.** The fork's measurements show that switching experts off breaks the model
+unless it is massively retrained: Moshi's feed-forward layers are dense, and their SiLU activation, unlike
+ReLU, leaves almost no intermediate neuron silent, so no slice can be dropped for free. In the short term,
+Carlin therefore runs with **all sixteen experts on**, and the mixture of experts is **not a lever for
+speed**: it gives the adapters their structure, one set per expert, and the experts room to specialise.
+Switching experts off is a long-term possibility, which waits for that retraining.
+
+**Nights train adapters per expert.** The base weights are quantised to 8 bits and stay frozen: the
+attention layers sit on the card, the experts in RAM, as in the fork. Each night trains small low-rank
+adapters, one set per expert, on top of that frozen base, as QLoRA does for a dense model and MixLoRA for LoRA
+experts (see References). The router learns from the first night which experts
+each input calls for, and the experts specialise, some toward the voice, some toward thinking: the voice
 experts and thinking experts of the target shape are grown by the nights, not designed in advance. Splitting
 a trained feed-forward layer into experts this way was studied by MoEfication and LLaMA-MoE (see
 References).
+
+**The grouping, computed on a generic corpus.** Which intermediate neurons go into which expert, the
+**grouping**, will be computed later, on a generic corpus of conversations in French and English, whose
+licences are still to be checked, never on the pilot's own calls. Until then the slices are contiguous ranges
+of neurons, the fork's default split. The method and its script are published. Regrouping changes the
+experts, so the sticky notes trained before it do not carry over: a rehabilitation rebuilds the know-how
+(section 9). The pilot's hypothesis, to be tested and not designed in: the processing of the voice ends up in
+one expert that is always on, and the rest serves thinking.
+
+**The pilot's recorded calls.** Recordings of the pilot's voice calls, on two separate tracks, the pilot's
+voice on one and the assistant's on the other, serve the nights and the morning exam (section 8). They are the
+pilot's private life and stay in the life folder (F12).
 
 ### Publishing the blank mixture of experts
 
@@ -395,8 +460,8 @@ from the life folder. **[F19]**
 A published derivative of a known model can be tampered with and passed off as the original, as the
 PoisonGPT demonstration showed (see References). Four guarantees stand against that:
 
-1. **Reproducible**: the slicing script is public, in this repository. Anyone can rebuild the mixture of
-   experts from the official Moshi and get exactly the same weights, bit for bit: the split is
+1. **Reproducible**: the slicing script is public, in the fork of `moshi-finetune`. Anyone can rebuild the
+   mixture of experts from the official Moshi and get exactly the same weights, bit for bit: the split is
    deterministic and the router's starting state is fixed.
 2. **Verifiable**: the SHA-256 fingerprints of the weights and the exact version of Moshi they come from are
    published with them.
@@ -407,24 +472,35 @@ PoisonGPT demonstration showed (see References). Four guarantees stand against t
 
 ### Where the experts live
 
+The target, once the router can switch experts off without breaking the model:
+
 - **Active experts on the GPU**: the experts the router is using sit in the 8 GB of VRAM.
 - **Inactive experts in RAM**: the others wait in the 32 GB of RAM and move to the GPU when they are needed.
 - **Voice experts are pinned on the GPU**: they serve the fast clock, which works in real time: Moshi
   handles audio in 80 ms frames, so each frame must be processed in less than 80 ms, which leaves no time to
   fetch an expert from RAM.
 - **Thinking experts can be offloaded to RAM**: they serve the slow clock, which tolerates latency.
-- **Short night**: when a night's training does not fit in VRAM, it spills into RAM. The night still runs,
-  more slowly, and digests fewer trials. The **number of trials digested** is measured every night and
-  kept in the logs, so short nights show.
+
+**Talking in the meantime, to verify.** The 8-bit base keeps its experts in RAM; while all sixteen stay on,
+every frame would wait for all of them to reach the card. To talk in the meantime, Carlin could run a Moshi
+quantised to 4 bits and held entirely on the card, possibly with Kyutai's Rust engine, at the cost of a little
+precision. Whether it fits in the 8 GB of VRAM, keeps each frame under 80 ms and loses little enough is still
+to be measured.
+
+**Short night**: when a night's training does not fit in VRAM, it spills into RAM. The night still runs, more
+slowly, and digests fewer trials. The **number of trials digested** is measured every night and kept in the
+logs, so short nights show.
 
 ### Runtime engine
 
 - **PyTorch, day and night**: the same stack runs Carlin by day and trains it by night, starting from
-  Kyutai's Python code for Moshi and from `moshi-finetune`.
+  Kyutai's Python code for Moshi and from the fork of `moshi-finetune`.
 - **Not Ollama, not llama.cpp**: neither handles Moshi's multi-stream audio, and neither trains.
 - **Expert placement is ours to write**: no existing engine runs a Moshi sliced into a mixture of
-  experts, so pinning, offloading and moving experts between VRAM and RAM is Carlin's own code.
-- **Kyutai's Rust engine, later**: an option if the fast clock lacks speed under PyTorch.
+  experts, so pinning, offloading and moving experts between VRAM and RAM is our own code, in the fork or in
+  Carlin.
+- **Kyutai's Rust engine, to verify**: a candidate for talking in the meantime, with a 4-bit Moshi held
+  entirely on the card (above), and an option if the fast clock lacks speed under PyTorch.
 
 ### Three horizons of learning
 
@@ -432,8 +508,8 @@ PoisonGPT demonstration showed (see References). Four guarantees stand against t
 - **Medium term, the adapters**: the sticky notes the recent nights produced.
 - **Long term, the merged weights**: what weight consolidation made permanent.
 
-**Weight consolidation.** Periodically, not every night, the adapters are folded into the weights: the 4-bit
-base is dequantised to 16 bits in RAM, the adapters are merged into it, and the result is quantised back to 4
+**Weight consolidation.** Periodically, not every night, the adapters are folded into the weights: the 8-bit
+base is dequantised to 16 bits in RAM, the adapters are merged into it, and the result is quantised back to 8
 bits. The merged weights become the new frozen base, and the following nights train new adapters on top of
 it. Weight consolidation is a change like a night: it is adopted only if it passes the morning exam (F6), and
 the previous base and adapters are kept until it is (F7).
@@ -471,6 +547,19 @@ Carlin acts on its environment with its hands, not with its voice.
 - **Not a cascade**: Carlin still hears and speaks with one speech-to-speech model (section 11); text is only
   how its hands work and how their results come back.
 
+### Delegating the substance
+
+Carlin's strength is not raw intelligence but knowing when and to whom to hand a task.
+
+- **Delegate, then synthesise and explain**: when work is beyond it, Carlin hands its substance to a more
+  capable session, through a tool call. When the result comes back, Carlin synthesises it and explains it to
+  the pilot in its own words, as the one "I": the session is a tool, never another self (F1).
+- **A result is material**: what a session returns is another model's work; it becomes evidence only
+  through a passing test or a trace from the pilot (section 3).
+- **Every session is an opening**: each place Carlin may delegate to is granted by the pilot; one outside
+  the pilot's machine needs the pilot's agreement for that destination, revocable at any time (section 1).
+  The night delegates nothing (F17).
+
 ### Eyes, later: an optional vision module
 
 Vision comes in a second stage.
@@ -498,16 +587,17 @@ survive transcription, and Carlin needs it:
 - **who is speaking**: telling the pilot's voice from another one.
 
 The price is accepted: a speech-to-speech model starts less capable at reasoning than a text model of the
-same size. The nights are there to make it grow.
+same size. The nights are there to make it grow, and delegation covers what it cannot do yet (section 10).
 
 - **Starting point**: **Moshi turned into a mixture of experts**, not Moshi alone (section 10). At first
-  this mixture of experts behaves like Moshi, up to rounding: its eight slices, all active, add up to each
-  original layer.
+  this mixture of experts behaves like Moshi, up to rounding: its sixteen slices, all active, add up to each
+  original layer, and all sixteen stay active in the short term.
 - **Base model**: **Moshi**, Kyutai's full-duplex speech-to-speech model, from which the mixture of experts
   is made. Its weights are published under CC-BY 4.0, so Kyutai is credited wherever Carlin's weights are
   described or shared (see References).
 - **Languages**: Python and PyTorch for the core, day and night (section 10). Rust, through Kyutai's Rust
-  engine, is an option for the voice loop if its latency requires it.
+  engine, is a candidate for talking in the meantime, to verify, and an option for the voice loop if its
+  latency requires it.
 - **System**: WSL2 on the pilot's Windows machine, with access to the GPU. Carlin is **isolated by
   default**: no automatic access to the Windows drives, no launching of Windows programs, a filtered
   network. Every opening is explicit and granted by the pilot, as trust grows (section 9).
@@ -607,24 +697,43 @@ To be settled by the specification or decision record of the piece of work that 
   exam checks it;
 - how pilot reactions (corrections, rephrasings, actual use) are detected from traces;
 - where the life folder lives by default, and how it is backed up;
-- whether `moshi-finetune` can train adapters on a 4-bit quantised base: not verified yet;
 - whether 8 GB of VRAM is enough for a night: it looks very tight, and the number of trials digested per
   night will tell how often nights are short;
 - whether the RAM must grow: a 16 GB module is added only if memory actually runs short, weight
   consolidation in 16 bits being the likeliest point;
 - how often weight consolidation runs;
-- telling several speakers apart when more than one person talks: an open problem;
+- telling several speakers apart when more than one person talks: an open problem. An idea for much later,
+  not now: telling the pilot's voice from the others through a diarisation with pyannote, beside the
+  speech-to-speech model and not in place of it;
 - how many sleep cycles a night holds, and how fast a memory's salience fades;
 - how waking thought detects that it is going round in circles;
 - whether the dream of a rejected night is still told and kept in the dream journal;
-- how the deterministic split groups the intermediate neurons into slices: contiguous ranges, or neurons
-  that fire together, as MoEfication clusters them;
-- how many slices the router ends up activating at each step, and how fast it gets there;
+- which generic corpus of conversations, in French and English, the grouping is computed on, and under which
+  licences;
+- how the grouping is computed (neurons that fire together, as MoEfication clusters them, or another way),
+  when it is done, and whether the published blank mixture of experts keeps the default split or takes it;
+- whether the processing of the voice does end up in one expert that is always on, as the pilot expects;
+- whether, and after how much retraining, the router can switch experts off without breaking the model;
+- whether a 4-bit Moshi held entirely on the card, possibly with Kyutai's Rust engine, talks in real time
+  on the RTX 2080, and how much precision it loses;
 - which tools the pilot opens first, and how Carlin learns to write a tool call in its inner monologue;
 - which openly licensed image encoder replaces PaliGemma 2's, and how the vision module plugs into Carlin
   without entering the mixture of experts;
+- which mentor Carlin starts with, how often it reads the exchanges, and whether it reads them all or a
+  sample;
+- whether lessons live in the journal under their own label or in a store of their own, and how fast their
+  salience fades;
+- how a lesson is tied to the trace it explains, and how the frame checks that tie;
+- how the local judges are trained on the lessons, when, and how a drift of theirs is caught before it
+  steers a night;
+- which test stands behind each trial a local judge rewards, for trials whose outcome no existing test
+  checks;
+- which tasks Carlin delegates, to which sessions, and what it may send them;
+- which games Carlin starts with, how many levels the game exam holds, and how its score counts in the
+  regression gate: tolerant like knowledge, or strict like character;
+- how the game exam's isolated environment is built so that only the score comes out;
 - which licence the blank mixture of experts is published under (CC-BY 4.0, like Moshi, being the simplest),
-  and whether it is published in 16 bits, before the 4-bit quantisation, or in both.
+  and whether it is published in 16 bits, before the 8-bit quantisation, or in both.
 
 ## 16. References
 
@@ -649,10 +758,16 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   <https://arxiv.org/abs/2611.23716>
 - **Moshi**, by **Kyutai**: the full-duplex speech-to-speech model Carlin's mixture of experts is made from
   (section 11). Its
-  weights are licensed CC-BY 4.0, which requires crediting Kyutai. <https://github.com/kyutai-labs/moshi>,
-  weights at <https://huggingface.co/kyutai/moshiko-pytorch-bf16>
-- **moshi-finetune**, by Kyutai: LoRA fine-tuning for Moshi, the first candidate for the nights' training.
+  weights are licensed CC-BY 4.0, which requires crediting Kyutai. Its repository also holds Kyutai's Rust
+  engine (section 10). <https://github.com/kyutai-labs/moshi>, weights at
+  <https://huggingface.co/kyutai/moshiko-pytorch-bf16>
+- **moshi-finetune**, by Kyutai: LoRA fine-tuning for Moshi, the base of the fork Carlin uses.
   <https://github.com/kyutai-labs/moshi-finetune>
+- **moshi-finetune-qlora**: the pilot's public fork of `moshi-finetune`, under the Apache 2.0 licence: the
+  slicing into sixteen experts, the learned router and the adapters on an 8-bit base, with the
+  measurements behind section 10. Carlin uses it as a dependency.
+- **pyannote.audio**: an open-source toolkit for speaker diarisation, the idea for much later of section 15.
+  <https://github.com/pyannote/pyannote-audio>
 - **PoisonGPT**, by Mithril Security (2023): a tampered open model uploaded to Hugging Face under a name
   imitating its original publisher, behind the four guarantees of section 10.
   <https://blog.mithrilsecurity.io/poisongpt-how-we-hid-a-lobotomized-llm-on-hugging-face-to-spread-fake-news/>
@@ -725,6 +840,14 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   confused with the model's weights.
 - **Waking thought**: the slow clock's activity while the pilot is silent: going back over what marked
   Carlin, anticipating, linking, driven by curiosity.
+- **Delegation**: handing the substance of a task to a more capable session through a tool call, then
+  synthesising and explaining what it returns.
+- **Mentor**: a large model outside Carlin that reads the exchanges and explains what the pilot actually
+  meant; it also puts the morning exam, as the judge.
+- **Lesson**: a mentor's explanation of what the pilot meant, tied to the trace it explains; kept in
+  memory, counts only through that trace.
+- **Game**: a small game that teaches something, played in the sandbox when Carlin feels like it, scored
+  without any model.
 - **Opening**: an access beyond Carlin's default isolation (a folder, a website, a tool), granted
   explicitly by the pilot.
 - **Inner monologue**: the text stream Moshi produces alongside its speech; where Carlin writes its tool
@@ -750,28 +873,37 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   consolidation may later fold into them.
 - **Trial**: one attempt during a night's reinforcement; a night is many trials, not a single pass.
 - **Logs**: the frame's records of nights, exams and measurements; not Carlin's memory.
-- **Slicing**: turning a dense model into a mixture of experts by cutting each feed-forward layer into eight
-  slices along its intermediate dimension, each slice an expert; done once, at the start, by a deterministic
-  split. Not to be confused with sparse upcycling, which copies the layer instead.
+- **Slicing**: turning a dense model into a mixture of experts by cutting each feed-forward layer into
+  sixteen slices along its intermediate dimension, each slice an expert; done once, at the start, by a
+  deterministic split. Not to be confused with sparse upcycling, which copies the layer instead.
+- **Grouping**: which intermediate neurons go into which expert. Contiguous ranges at first; computed later
+  on a generic corpus of conversations, never on the pilot's own calls.
 - **Sparse upcycling**: turning a dense model into a mixture of experts by copying each feed-forward layer
   into several identical experts; set aside for Carlin, which slices instead.
 - **Blank mixture of experts**: Moshi turned into a mixture of experts, before any night and without any
   training; the only part of Carlin that is published (F19).
-- **Expert**: one of the eight slices of a feed-forward layer; experts specialise night after night, toward
-  the voice or toward thinking.
-- **Router**: the part that picks, for each step, which experts work and with what weight. It starts by
-  activating all eight slices with a weight of one, then learns to activate only a few.
+- **Expert**: one of the sixteen slices of a feed-forward layer; experts specialise night after night,
+  toward the voice or toward thinking. All sixteen stay on in the short term.
+- **Router**: the learned part that picks, for each step, which experts work and with what weight. It starts
+  by activating all sixteen slices with a weight of one; switching some off waits for a retraining, since
+  switching experts off without one breaks the model.
 - **Guided routing**: in the first nights, sending voice and thinking examples to chosen experts to seed
   their specialisation, before the router is left free.
 - **Short night**: a night whose training spilled from VRAM into RAM, and so digested fewer trials.
+- **Diarisation**: telling apart who speaks when in a recording; an idea for much later, to tell the pilot's
+  voice from the others.
 - **Weight consolidation**: folding the adapters into the base weights (dequantise to 16 bits, merge,
-  quantise back to 4 bits), periodically and under the morning exam.
-- **Morning exam**: the fixed anti-regression checks a night's candidate must pass, put aloud: a tolerant
-  knowledge exam and a strict character exam.
+  quantise back to 8 bits), periodically and under the morning exam.
+- **Morning exam**: the fixed anti-regression checks a night's candidate must pass, put aloud by the mentor:
+  a tolerant knowledge exam and a strict character exam, completed by the game exam.
 - **Noise**: how much a score moves when nothing changed; a drop counts only beyond twice the noise.
-- **Judge**: the LLM outside Carlin that reads the morning report, the exam answers and sampled excerpts of
-  real moments, never the whole journal, against a fixed rubric; it can hold a night back, never validate a
-  lesson.
+- **Judge**: the role the mentor plays in the morning exam: it puts the exam and reads the report, the
+  answers and sampled excerpts of real moments, never the whole journal, against a fixed rubric; it can hold
+  a night back, never validate a lesson.
+- **Local judge**: a small language model trained on the mentor's lessons that scores a night's trials
+  locally; frozen during the night, it validates nothing.
+- **Game exam**: levels of Carlin's games kept for the morning exam in an isolated environment from which
+  only the score comes out; deterministic, scored without any model, it completes the mentor's exam.
 - **Know-how**: what the nights may teach; facts about the pilot stay in memory (F18).
 - **Regression gate**: the rule that adopts a night only if the morning exam shows no regression.
 - **Rollback**: returning to the state before an adopted night.
