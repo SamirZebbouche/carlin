@@ -10,12 +10,13 @@ the pilot's agreement for its destination.
 """
 
 import json
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
 from carlin.agreements import Agreements
+from carlin.exam import Judge
 from carlin.journal import Journal, Label, Memory
 from carlin.life_folder import LifeFolder
 from carlin.model import Exchange
@@ -44,11 +45,9 @@ class Reading:
     contradicted: tuple[Contradiction, ...] = ()
 
 
-class Mentor(ABC):
-    @property
-    @abstractmethod
-    def destination(self) -> str | None:
-        """Where the exchanges go to be read; ``None`` when the mentor runs on the pilot's machine."""
+class Mentor(Judge):
+    """Reads the days and writes lessons; in the morning exam it plays the judge. Its destination is where
+    both the exchanges and the exam go."""
 
     @abstractmethod
     def read(self, exchanges: Sequence[Exchange], lessons: Sequence[Lesson]) -> Reading:

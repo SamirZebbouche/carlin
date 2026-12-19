@@ -1,7 +1,8 @@
 """The regression gate: the morning exam adopts the night, or rejects it (spec section 8, F6).
 
 An adopted night becomes the state in place. A rejected night leaves the previous state in place, and is kept
-in the logs with its reason. Every night, adopted or rejected, is logged.
+in the logs with its reason. Every night, adopted or rejected, is logged with the mentor's exam scores, when
+the mentor could judge it.
 """
 
 import json
@@ -22,13 +23,15 @@ def log_night(folder: LifeFolder, at: datetime, result: ExamResult, candidate_ve
             outcome, reason = "rejected", why
         case unexpected:
             assert_never(unexpected)
+    report = result.report
     record = {
         "at": at.isoformat(),
         "outcome": outcome,
         "reason": reason,
         "candidate": candidate_version,
-        "in_place": vars(result.report.in_place),
-        "scores": vars(result.report.candidate),
+        "mentor_exam": None
+        if report is None
+        else {"in_place": vars(report.in_place), "candidate": vars(report.candidate)},
     }
     with (folder.logs / "nights.jsonl").open("a", encoding="utf-8") as log:
         log.write(json.dumps(record) + "\n")

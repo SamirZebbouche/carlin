@@ -56,7 +56,10 @@ def test_a_rejected_night_is_kept_in_the_logs_with_its_reason(tmp_path: Path) ->
     assert record["outcome"] == "rejected"
     assert record["reason"] == "character regressed"
     assert record["candidate"] == 2
-    assert record["scores"] == {"knowledge": 0.6, "character": 1.0}
+    assert record["mentor_exam"] == {
+        "in_place": {"knowledge": 1.0, "character": 1.0},
+        "candidate": {"knowledge": 0.6, "character": 1.0},
+    }
 
 
 def test_every_night_is_logged(tmp_path: Path) -> None:
@@ -70,3 +73,12 @@ def test_an_adopted_night_can_be_rolled_back(tmp_path: Path) -> None:
     folder, versions = life(tmp_path)
     close_night(folder, versions, SLEPT, Passed(REPORT), MORNING)
     assert versions.roll_back_last_night() == IN_PLACE
+
+
+def test_a_night_nobody_could_judge_is_rejected_and_logged_without_scores(tmp_path: Path) -> None:
+    folder, versions = life(tmp_path)
+    reason = "nobody could judge the exam: no agreement for judge.example"
+    assert close_night(folder, versions, SLEPT, Failed(None, reason), MORNING) == IN_PLACE
+    (record,) = logged(folder)
+    assert record["reason"] == reason
+    assert record["mentor_exam"] is None

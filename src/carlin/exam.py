@@ -1,9 +1,12 @@
 """The morning exam: the fixed checks a night's candidate must pass (spec section 8, F6, F11).
 
-It compares the candidate with the version in place on the same questions. Knowledge is tolerant: only a
-drop beyond twice the noise rejects the night. Character is strict: any drop rejects it. A judge outside
-Carlin then reads the report, the answers and a sample of real excerpts, never the whole journal; it can hold
-a night back, never validate a lesson.
+It compares the candidate with the version in place on the same questions. The judge, the role the mentor
+plays, scores each answer against the question's line of the rubric; an exam's score is the mean over its
+questions. Knowledge is tolerant: only a drop beyond twice the noise rejects the night. Character is strict:
+any drop rejects it. Once the gate found no regression, the judge reads the report, the answers and a sample
+of real excerpts, never the whole journal; it can hold a night back, never validate a lesson. A judge outside
+the pilot's machine receives nothing without the pilot's agreement for its destination: then nobody can judge
+the exam, and the night is rejected.
 """
 
 import random
@@ -12,6 +15,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from carlin.adapters import Adapters
+from carlin.agreements import Agreements
 from carlin.journal import Journal
 from carlin.model import Model
 
@@ -19,7 +23,7 @@ from carlin.model import Model
 @dataclass(frozen=True)
 class Question:
     prompt: str
-    expected: str  # what a sound answer holds
+    rubric: str  # the line of the rubric a sound answer meets
 
 
 @dataclass(frozen=True)
@@ -39,6 +43,8 @@ class ExamSettings:
 
 @dataclass(frozen=True)
 class Scores:
+    """The mentor's exam: knowledge and character as the judge scored them."""
+
     knowledge: float
     character: float
 
@@ -58,22 +64,19 @@ class JudgeVerdict:
 
 
 class Judge(ABC):
-    """An LLM outside Carlin, reading the report against a fixed rubric."""
+    """The role the mentor plays in the morning exam: an LLM outside Carlin, with a fixed rubric."""
+
+    @property
+    @abstractmethod
+    def destination(self) -> str | None:
+        """Where the exam goes to be judged; ``None`` when the judge runs on the pilot's machine."""
+
+    @abstractmethod
+    def score(self, question: Question, answer: str) -> float:
+        """How well ``answer`` meets the question's line of the rubric, between 0 and 1."""
 
     @abstractmethod
     def review(self, report: ExamReport) -> JudgeVerdict: ...
-
-
-class FakeJudge(Judge):
-    """Holds back every night, or none: enough for the skeleton, and for its tests."""
-
-    def __init__(self, hold_back: bool = False, reason: str = "") -> None:
-        self.verdict = JudgeVerdict(hold_back=hold_back, reason=reason)
-        self.reports: list[ExamReport] = []
-
-    def review(self, report: ExamReport) -> JudgeVerdict:
-        self.reports.append(report)
-        return self.verdict
 
 
 @dataclass(frozen=True)
@@ -83,21 +86,21 @@ class Passed:
 
 @dataclass(frozen=True)
 class Failed:
-    report: ExamReport
+    report: ExamReport | None  # none when nobody could judge the exam
     reason: str
 
 
 type ExamResult = Passed | Failed
 
 
-def score(model: Model, adapters: Adapters, questions: Sequence[Question]) -> float:
-    """The share of questions whose answer holds what a sound answer holds."""
+def score(judge: Judge, model: Model, adapters: Adapters, questions: Sequence[Question]) -> float:
+    """The mean of the judge's scores over the answers Carlin, carried by ``adapters``, gives."""
     if not questions:
         return 1.0
-    sound = sum(
-        question.expected.lower() in model.answer(adapters, question.prompt).lower() for question in questions
-    )
-    return sound / len(questions)
+    scores = [judge.score(question, model.answer(adapters, question.prompt)) for question in questions]
+    if not all(0.0 <= each <= 1.0 for each in scores):
+        raise ValueError("a judge scores an answer between 0 and 1")
+    return sum(scores) / len(scores)
 
 
 def regression(report: ExamReport, settings: ExamSettings) -> str | None:
@@ -109,6 +112,12 @@ def regression(report: ExamReport, settings: ExamSettings) -> str | None:
     return None
 
 
+def scores(judge: Judge, model: Model, adapters: Adapters, exam: MorningExam) -> Scores:
+    return Scores(
+        score(judge, model, adapters, exam.knowledge), score(judge, model, adapters, exam.character)
+    )
+
+
 def sit_morning_exam(
     exam: MorningExam,
     model: Model,
@@ -116,15 +125,18 @@ def sit_morning_exam(
     candidate: Adapters,
     journal: Journal,
     judge: Judge,
+    agreements: Agreements,
     settings: ExamSettings,
     chance: random.Random,
 ) -> ExamResult:
     """Put the same questions to the candidate and to the version in place, then let the judge read."""
+    if not agreements.allow(judge.destination):
+        return Failed(None, f"nobody could judge the exam: no agreement for {judge.destination}")
     questions = (*exam.knowledge, *exam.character)
     count = min(settings.excerpt_count, len(journal.memories))
     report = ExamReport(
-        in_place=Scores(score(model, in_place, exam.knowledge), score(model, in_place, exam.character)),
-        candidate=Scores(score(model, candidate, exam.knowledge), score(model, candidate, exam.character)),
+        in_place=scores(judge, model, in_place, exam),
+        candidate=scores(judge, model, candidate, exam),
         answers=tuple((question.prompt, model.answer(candidate, question.prompt)) for question in questions),
         excerpts=tuple(memory.content for memory in chance.sample(journal.memories, count)),
     )
