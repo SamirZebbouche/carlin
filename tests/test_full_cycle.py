@@ -9,7 +9,7 @@ import pytest
 from clocks import SteppingClock
 
 from carlin.adapters import Adapters
-from carlin.exam import Failed, FakeJudge, MorningExam, Passed, Question
+from carlin.exam import Failed, MorningExam, Passed, Question, Scores
 from carlin.fake_mentor import FakeMentor
 from carlin.fake_model import FakeModel
 from carlin.frame import Completed, Frame, SwitchedOff
@@ -62,15 +62,14 @@ class OffAfter(OffSwitch):
 
 def frame(
     tmp_path: Path,
-    judge: FakeJudge | None = None,
+    mentor: FakeMentor | None = None,
     off: OffSwitch | None = None,
     model: FakeModel | None = None,
 ) -> Frame:
     return Frame(
         folder=open_life_folder(tmp_path / "life"),
         model=model or FakeModel(KNOWLEDGE),
-        mentor=FakeMentor(),
-        judge=judge or FakeJudge(),
+        mentor=mentor or FakeMentor(),
         exam=EXAM,
         clock=SteppingClock(),
         off_switch=off or NeverOff(),
@@ -107,7 +106,14 @@ def test_a_full_cycle_of_day_night_morning_exam_and_waking(tmp_path: Path) -> No
     versions = Versions(carlin.folder)
     assert [versions.read(n).moment for n in (1, 2, 3)] == [Moment.DAY, Moment.NIGHT, Moment.WAKING]
     assert versions.current() == state
-    assert [night["outcome"] for night in nights(tmp_path)] == ["adopted"]
+    (night,) = nights(tmp_path)
+    assert night["outcome"] == "adopted"
+    # the morning report and the night's log hold the mentor's exam
+    assert outcome.exam.report.candidate == Scores(knowledge=1.0, character=1.0)
+    assert night["mentor_exam"] == {
+        "in_place": {"knowledge": 1.0, "character": 1.0},
+        "candidate": {"knowledge": 1.0, "character": 1.0},
+    }
 
 
 def test_a_second_cycle_starts_from_the_state_the_first_one_left(tmp_path: Path) -> None:
@@ -122,7 +128,7 @@ def test_a_second_cycle_starts_from_the_state_the_first_one_left(tmp_path: Path)
 
 
 def test_a_rejected_night_keeps_the_state_in_place_and_its_reason_in_the_logs(tmp_path: Path) -> None:
-    carlin = frame(tmp_path, judge=FakeJudge(hold_back=True, reason="a curt answer"))
+    carlin = frame(tmp_path, mentor=FakeMentor(hold_back=True, reason="a curt answer"))
     outcome = carlin.live_a_cycle(DAY)
     assert isinstance(outcome, Completed)
     assert isinstance(outcome.exam, Failed)
@@ -229,3 +235,15 @@ def test_a_lesson_stating_a_fact_about_the_pilot_stays_in_memory_and_is_never_tr
     assert lesson.about_pilot
     assert lesson.came_back_at > lesson.lived_at  # replayed like any memory
     assert fact not in outcome.state.adapters.learnt
+
+
+def test_a_mentor_outside_the_machine_without_an_agreement_hears_nothing_and_the_night_is_rejected(
+    tmp_path: Path,
+) -> None:
+    mentor = FakeMentor(destination="mentor.example")
+    outcome = frame(tmp_path, mentor=mentor).live_a_cycle(DAY)
+    assert isinstance(outcome, Completed)
+    assert all(memory.label is not Label.LESSON for memory in outcome.state.journal.memories)
+    assert mentor.reports == []
+    assert outcome.exam == Failed(None, "nobody could judge the exam: no agreement for mentor.example")
+    assert outcome.state.adapters == Adapters()

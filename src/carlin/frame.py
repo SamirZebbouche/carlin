@@ -13,7 +13,7 @@ from dataclasses import dataclass, field, replace
 from carlin.agreements import Agreements
 from carlin.clock import Clock
 from carlin.day import Day
-from carlin.exam import ExamResult, ExamSettings, Judge, MorningExam, sit_morning_exam
+from carlin.exam import ExamResult, ExamSettings, MorningExam, sit_morning_exam
 from carlin.life_folder import LifeFolder
 from carlin.mentor import Mentor, hear_the_mentor
 from carlin.model import Model
@@ -42,8 +42,7 @@ type CycleOutcome = Completed | SwitchedOff
 class Frame:
     folder: LifeFolder
     model: Model
-    mentor: Mentor
-    judge: Judge
+    mentor: Mentor  # also the judge of the morning exam
     exam: MorningExam
     clock: Clock
     off_switch: OffSwitch
@@ -91,7 +90,8 @@ class Frame:
             lived.adapters,
             slept.candidate,
             slept.journal,
-            self.judge,
+            self.mentor,
+            Agreements(self.folder),
             self.exam_settings,
             self.chance,
         )

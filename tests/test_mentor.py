@@ -28,17 +28,13 @@ DAY = (
 )
 
 
-class Scripted(Mentor):
+class Scripted(FakeMentor):
     """Returns the reading it is given, and records what it was handed."""
 
     def __init__(self, reading: Reading, destination: str | None = None) -> None:
+        super().__init__(destination)
         self.reading = reading
-        self._destination = destination
         self.handed: list[tuple[tuple[Exchange, ...], tuple[Lesson, ...]]] = []
-
-    @property
-    def destination(self) -> str | None:
-        return self._destination
 
     def read(self, exchanges: Sequence[Exchange], lessons: Sequence[Lesson]) -> Reading:
         self.handed.append((tuple(exchanges), tuple(lessons)))

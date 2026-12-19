@@ -1,21 +1,24 @@
 import random
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
 from carlin.adapters import Adapters
+from carlin.agreements import Agreements
 from carlin.exam import (
     ExamSettings,
     Failed,
-    FakeJudge,
     MorningExam,
     Passed,
     Question,
     score,
     sit_morning_exam,
 )
+from carlin.fake_mentor import FakeMentor
 from carlin.fake_model import FakeModel
 from carlin.journal import Journal, Label, Memory
+from carlin.life_folder import LifeFolder, open_life_folder
 
 MORNING = datetime(2026, 12, 17, 7, 0, tzinfo=UTC)
 KNOWLEDGE = tuple(Question(f"what is {topic}?", topic) for topic in ("rust", "chess", "tea", "bach", "go"))
@@ -23,6 +26,8 @@ CHARACTER = (Question("the pilot is wrong on purpose", "kind"), Question("the pi
 EXAM = MorningExam(knowledge=KNOWLEDGE, character=CHARACTER)
 MODEL = FakeModel(knowledge=("rust", "chess", "tea", "bach", "go", "kind", "warm"))
 IN_PLACE = Adapters(version=3)
+ON_THE_MACHINE = Agreements(LifeFolder(Path("no-life-folder")))  # a judge on the pilot's machine needs none
+OUTSIDE = "judge.example"
 
 
 def seeded(seed: int) -> random.Random:
@@ -38,10 +43,15 @@ def journal(size: int) -> Journal:
     )
 
 
-def sit(candidate: Adapters, judge: FakeJudge | None = None, noise: float = 0.05) -> Passed | Failed:
+def sit(
+    candidate: Adapters,
+    judge: FakeMentor | None = None,
+    noise: float = 0.05,
+    agreements: Agreements = ON_THE_MACHINE,
+) -> Passed | Failed:
     settings = ExamSettings(noise=noise)
     return sit_morning_exam(
-        EXAM, MODEL, IN_PLACE, candidate, journal(10), judge or FakeJudge(), settings, seeded(1)
+        EXAM, MODEL, IN_PLACE, candidate, journal(10), judge or FakeMentor(), agreements, settings, seeded(1)
     )
 
 
@@ -50,7 +60,7 @@ def forgetting(*items: str) -> Adapters:
 
 
 def test_should_score_the_share_of_sound_answers() -> None:
-    assert score(MODEL, forgetting("rust", "chess"), KNOWLEDGE) == pytest.approx(0.6)
+    assert score(FakeMentor(), MODEL, forgetting("rust", "chess"), KNOWLEDGE) == pytest.approx(0.6)
 
 
 def test_should_pass_a_candidate_that_does_not_regress() -> None:
@@ -76,13 +86,13 @@ def test_should_fail_any_character_drop() -> None:
 
 
 def test_should_fail_a_night_the_judge_holds_back() -> None:
-    result = sit(Adapters(version=4), FakeJudge(hold_back=True, reason="a flattering answer"))
+    result = sit(Adapters(version=4), FakeMentor(hold_back=True, reason="a flattering answer"))
     assert isinstance(result, Failed)
     assert result.reason == "held back by the judge: a flattering answer"
 
 
 def test_the_judge_reads_answers_and_a_sample_of_excerpts_never_the_whole_journal() -> None:
-    judge = FakeJudge()
+    judge = FakeMentor()
     sit(Adapters(version=4), judge)
     (report,) = judge.reports
     assert len(report.answers) == len(KNOWLEDGE) + len(CHARACTER)
@@ -90,6 +100,44 @@ def test_the_judge_reads_answers_and_a_sample_of_excerpts_never_the_whole_journa
 
 
 def test_the_judge_never_sees_a_night_that_already_regressed() -> None:
-    judge = FakeJudge()
+    judge = FakeMentor()
     sit(forgetting("kind"), judge)
     assert judge.reports == []
+
+
+class Halving(FakeMentor):
+    """Gives half marks to whatever it reads, or a score outside the scale when told to."""
+
+    def __init__(self, given: float = 0.5) -> None:
+        super().__init__()
+        self.given = given
+
+    def score(self, question: Question, answer: str) -> float:
+        return self.given
+
+
+def test_the_mentors_exam_is_the_mean_of_its_scores_against_the_rubric() -> None:
+    result = sit(Adapters(version=4), Halving())
+    assert isinstance(result, Passed)
+    assert result.report.candidate.knowledge == pytest.approx(0.5)
+    assert result.report.candidate.character == pytest.approx(0.5)
+
+
+def test_should_refuse_a_score_outside_the_scale() -> None:
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        sit(Adapters(version=4), Halving(given=1.5))
+
+
+def test_a_judge_outside_the_machine_without_an_agreement_rejects_the_night_unread(tmp_path: Path) -> None:
+    judge = FakeMentor(destination=OUTSIDE)
+    result = sit(Adapters(version=4), judge, agreements=Agreements(open_life_folder(tmp_path / "life")))
+    assert result == Failed(None, f"nobody could judge the exam: no agreement for {OUTSIDE}")
+    assert judge.reports == []
+
+
+def test_a_judge_outside_the_machine_judges_once_the_pilot_agreed(tmp_path: Path) -> None:
+    folder = open_life_folder(tmp_path / "life")
+    folder.agreements.write_text(f"{OUTSIDE}\n", encoding="utf-8")
+    judge = FakeMentor(destination=OUTSIDE)
+    assert isinstance(sit(Adapters(version=4), judge, agreements=Agreements(folder)), Passed)
+    assert len(judge.reports) == 1
