@@ -18,6 +18,9 @@ dreamed, and it has to prove that it did not get worse.
   size. Each night trains small adapters per expert on a frozen 4-bit base, and the experts specialise,
   some toward the voice, some toward thinking. The bet: a model of Moshi's size, on one consumer GPU
   (8 GB of VRAM), grows night after night from its own life.
+- **It delegates the hard part.** Carlin does not need to be very intelligent itself: it hands the
+  substance of demanding work to more capable sessions, then synthesises what they return and explains it
+  to the pilot.
 - **Another, not a copy.** Carlin is not a digital twin of the pilot. It has its own point of view, may
   disagree, and says so. It is rewarded for results, not for the pilot's mood: there are no ratings, and
   the morning exam holds traps where the pilot is deliberately wrong.
@@ -25,7 +28,7 @@ dreamed, and it has to prove that it did not get worse.
   gate, the rollback of every night and the off switch live in the **frame**, the code around Carlin,
   which Carlin cannot write to.
 - **Local first.** Inference, memory and training run on the pilot's machine. Nothing about the pilot
-  leaves it unless the pilot asks for it.
+  leaves it unless the pilot asks for it, with an agreement per destination that the pilot can revoke.
 
 ## How the pieces fit
 
@@ -83,8 +86,8 @@ Done:
   every step, keeps each adopted state as a version that can be rolled back, and logs every night. The
   model and the exam's judge are ports with fakes behind them.
 
-Not yet: Moshi and the mixture of experts, real training, the voice loop, waking thought and tools. The
-questions still open are listed in the specification.
+Not yet: Moshi and the mixture of experts, real training, the voice loop, waking thought, tools and
+delegation, the mentor and the games. The questions still open are listed in the specification.
 
 ## Getting started
 

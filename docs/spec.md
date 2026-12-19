@@ -19,8 +19,12 @@ on, and gets better at serving the pilot over time.
 - **It learns while it sleeps.** During the day Carlin talks, helps and observes, and keeps thinking when
   the pilot is silent. At night it sleeps: it replays what it lived and learns from what marked it. On
   waking it tells itself what it dreamed, and has to prove that it did not get worse.
+- **It knows how to delegate.** Carlin does not need to be very intelligent itself; it needs to know how to
+  delegate. It hands the substance of demanding work to more capable sessions, then synthesises what they
+  return and explains it to the pilot (section 10).
 - **Local first.** Inference, memory and training run on the pilot's machine. Nothing about the pilot
-  leaves it unless the pilot asks for it.
+  leaves it unless the pilot asks for it. The pilot asks **per destination**: an agreement given once for
+  one outside model or service, which the pilot can revoke at any time; without it, nothing goes there.
 
 ## 2. Values
 
@@ -93,6 +97,23 @@ when it is contradicted. In the zetetic and Bayesian spirit of section 6, the mo
 what Carlin knows, the more confirmations it needs. Only a confirmed correction enters a sticky note
 (section 8).
 
+### The mentor
+
+A **mentor**, a large model outside Carlin, reads the exchanges between Carlin and the pilot and explains to
+Carlin what the pilot actually meant: the intent behind a request, what a correction or a rephrasing was
+about. Each explanation is a **lesson**.
+
+- **The pilot stays the reference.** The mentor only interprets. A lesson points to the concrete trace it
+  explains; a lesson the pilot's later traces contradict is dropped. Under the golden rule, a lesson counts
+  only through the trace it interprets, like Carlin's own reading of a correction above, and weighs no more
+  than that trace (section 3).
+- **Where lessons go.** Lessons go into Carlin's memory, the journal, with their label (section 7). Carlin
+  goes back over them in waking thought, and the nights replay them and learn from them like anything
+  lived. A lesson that states a fact about the pilot stays in memory and never trains the weights (F18).
+- **Outside Carlin.** Carlin cannot change the mentor, its instructions or its lessons once written. The
+  mentor reads the pilot's exchanges, so a mentor outside the pilot's machine needs the pilot's agreement
+  for that destination, revocable at any time (section 1).
+
 ## 5. Against flattery
 
 Carlin is rewarded for **results**, not for the pilot's mood. **[F5]**
@@ -158,8 +179,9 @@ another self (F1).
 - **The journal**: when the context fills up, it is compacted into the journal, Carlin's memory of what it
   lived.
 - **Label and salience**: each memory in the journal carries a **label**, the kind of moment it was (a
-  surprise, a disagreement, a correction, a tone), and a **salience**, how much it marked Carlin. Salience
-  fades with time, unless the memory comes back: recalled during the day, replayed at night, met again.
+  surprise, a disagreement, a correction, a tone, a lesson from the mentor), and a **salience**, how much it
+  marked Carlin. Salience fades with time, unless the memory comes back: recalled during the day, replayed at
+  night, met again.
 
 ### Facts about the pilot
 
@@ -184,6 +206,11 @@ to change activity. Waking thought costs only electricity.
 **Practice belongs to the day.** Retrying a task of the day in the sandbox, or a variant of it, is a waking
 activity. A practice attempt that passes its tests is a trace in the journal, and evidence (section 3); one
 that only looks good is not.
+
+**Games.** Small games that teach something occupy Carlin during the day, when it feels like it: one more
+outlet for its curiosity, never a chore imposed on it. They run in the sandbox. A game is scored by its own
+rules, without any model, so a level passed is a passing test, and evidence (section 3). Some levels are
+kept back for the morning exam and are never played during the day (section 8).
 
 ## 8. The night
 
@@ -224,6 +251,13 @@ stays validated: a moment that marked Carlin enters a sticky note only if it res
 and only as know-how, never as a fact about the pilot (F18); otherwise it stays in the journal as a
 hypothesis. From time to time the sticky notes are folded into the
 weights (weight consolidation, section 10).
+
+**Local judges.** During the night, small language models trained on the mentor's lessons serve as
+**local judges** for the adapters' training: they score the trials, so the night needs no outside model
+and stays sealed (F17). They are trained before the night and frozen during it, they sit in the frame, out
+of Carlin's reach (F15), and they validate nothing: a trial they reward counts only if a test passed
+behind it, so what the night trains on still rests on evidence (section 3), and only the morning exam
+decides whether the night is adopted (F6).
 
 **Many trials.** A night's reinforcement is many trials, not a single pass. How many trials the RTX 2080
 digests in a night is the first real test of this design; it is measured every night and kept in the logs.
@@ -271,12 +305,18 @@ pilot's voice is the pilot's data, and lives in the life folder (F12).
 monologue, where its tool calls are written; spoken, on the voice; and seen, on images, then short
 sequences, once the eyes come (section 10).
 
-**The judge.** An LLM judge, outside Carlin, reads every morning the exam report and the answers to the
-tests, against a fixed rubric. For the critical toolkit (section 6), the report also carries **real
-excerpts** of moments of the day, drawn as a sample; the judge never reads the whole journal. It runs as a
-scheduled task with read-only access to the report. The judge can hold a night back; it never validates a
-lesson (section 3). Its rubric belongs to the morning exam, which Carlin cannot change (F11). Sending the
-report, the answers and the excerpts to an outside model is the pilot's choice (section 1).
+**The judge is the mentor.** The mentor (section 4) puts the morning exam to Carlin and scores it against a
+fixed rubric, then reads the exam report and the answers. For the critical toolkit (section 6), the report
+also carries **real excerpts** of moments of the day, drawn as a sample; the judge never reads the whole
+journal. It runs as a scheduled task, with access to the exam, the report and the excerpts, and nothing
+else. The judge can hold a night back; it never validates a lesson (section 3). Its rubric belongs to the
+morning exam, which Carlin cannot change (F11). Sending the exam, the answers and the excerpts to an outside
+model needs the pilot's agreement for that destination, revocable at any time (section 1).
+
+**The game exam.** Levels of Carlin's games that it never plays during the day are kept for the exam, in an
+isolated environment from which only the score comes out: Carlin never sees those levels, and neither its
+training nor its memory can hold them. They form a **deterministic exam, scored without any model**. It
+completes the mentor's exam; it never replaces it.
 
 **Nothing private in the repository.** The excerpts, and the exams built from them, are the pilot's private
 life: they live in the life folder, outside Git, like the journal (F12).
@@ -471,6 +511,19 @@ Carlin acts on its environment with its hands, not with its voice.
 - **Not a cascade**: Carlin still hears and speaks with one speech-to-speech model (section 11); text is only
   how its hands work and how their results come back.
 
+### Delegating the substance
+
+Carlin's strength is not raw intelligence but knowing when and to whom to hand a task.
+
+- **Delegate, then synthesise and explain**: when work is beyond it, Carlin hands its substance to a more
+  capable session, through a tool call. When the result comes back, Carlin synthesises it and explains it to
+  the pilot in its own words, as the one "I": the session is a tool, never another self (F1).
+- **A result is material**: what a session returns is another model's work; it becomes evidence only
+  through a passing test or a trace from the pilot (section 3).
+- **Every session is an opening**: each place Carlin may delegate to is granted by the pilot; one outside
+  the pilot's machine needs the pilot's agreement for that destination, revocable at any time (section 1).
+  The night delegates nothing (F17).
+
 ### Eyes, later: an optional vision module
 
 Vision comes in a second stage.
@@ -498,7 +551,7 @@ survive transcription, and Carlin needs it:
 - **who is speaking**: telling the pilot's voice from another one.
 
 The price is accepted: a speech-to-speech model starts less capable at reasoning than a text model of the
-same size. The nights are there to make it grow.
+same size. The nights are there to make it grow, and delegation covers what it cannot do yet (section 10).
 
 - **Starting point**: **Moshi turned into a mixture of experts**, not Moshi alone (section 10). At first
   this mixture of experts behaves like Moshi, up to rounding: its eight slices, all active, add up to each
@@ -623,6 +676,19 @@ To be settled by the specification or decision record of the piece of work that 
 - which tools the pilot opens first, and how Carlin learns to write a tool call in its inner monologue;
 - which openly licensed image encoder replaces PaliGemma 2's, and how the vision module plugs into Carlin
   without entering the mixture of experts;
+- which mentor Carlin starts with, how often it reads the exchanges, and whether it reads them all or a
+  sample;
+- whether lessons live in the journal under their own label or in a store of their own, and how fast their
+  salience fades;
+- how a lesson is tied to the trace it explains, and how the frame checks that tie;
+- how the local judges are trained on the lessons, when, and how a drift of theirs is caught before it
+  steers a night;
+- which test stands behind each trial a local judge rewards, for trials whose outcome no existing test
+  checks;
+- which tasks Carlin delegates, to which sessions, and what it may send them;
+- which games Carlin starts with, how many levels the game exam holds, and how its score counts in the
+  regression gate: tolerant like knowledge, or strict like character;
+- how the game exam's isolated environment is built so that only the score comes out;
 - which licence the blank mixture of experts is published under (CC-BY 4.0, like Moshi, being the simplest),
   and whether it is published in 16 bits, before the 4-bit quantisation, or in both.
 
@@ -725,6 +791,14 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   confused with the model's weights.
 - **Waking thought**: the slow clock's activity while the pilot is silent: going back over what marked
   Carlin, anticipating, linking, driven by curiosity.
+- **Delegation**: handing the substance of a task to a more capable session through a tool call, then
+  synthesising and explaining what it returns.
+- **Mentor**: a large model outside Carlin that reads the exchanges and explains what the pilot actually
+  meant; it also puts the morning exam, as the judge.
+- **Lesson**: a mentor's explanation of what the pilot meant, tied to the trace it explains; kept in
+  memory, counts only through that trace.
+- **Game**: a small game that teaches something, played in the sandbox when Carlin feels like it, scored
+  without any model.
 - **Opening**: an access beyond Carlin's default isolation (a folder, a website, a tool), granted
   explicitly by the pilot.
 - **Inner monologue**: the text stream Moshi produces alongside its speech; where Carlin writes its tool
@@ -766,12 +840,16 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Short night**: a night whose training spilled from VRAM into RAM, and so digested fewer trials.
 - **Weight consolidation**: folding the adapters into the base weights (dequantise to 16 bits, merge,
   quantise back to 4 bits), periodically and under the morning exam.
-- **Morning exam**: the fixed anti-regression checks a night's candidate must pass, put aloud: a tolerant
-  knowledge exam and a strict character exam.
+- **Morning exam**: the fixed anti-regression checks a night's candidate must pass, put aloud by the mentor:
+  a tolerant knowledge exam and a strict character exam, completed by the game exam.
 - **Noise**: how much a score moves when nothing changed; a drop counts only beyond twice the noise.
-- **Judge**: the LLM outside Carlin that reads the morning report, the exam answers and sampled excerpts of
-  real moments, never the whole journal, against a fixed rubric; it can hold a night back, never validate a
-  lesson.
+- **Judge**: the role the mentor plays in the morning exam: it puts the exam and reads the report, the
+  answers and sampled excerpts of real moments, never the whole journal, against a fixed rubric; it can hold
+  a night back, never validate a lesson.
+- **Local judge**: a small language model trained on the mentor's lessons that scores a night's trials
+  locally; frozen during the night, it validates nothing.
+- **Game exam**: levels of Carlin's games kept for the morning exam in an isolated environment from which
+  only the score comes out; deterministic, scored without any model, it completes the mentor's exam.
 - **Know-how**: what the nights may teach; facts about the pilot stay in memory (F18).
 - **Regression gate**: the rule that adopts a night only if the morning exam shows no regression.
 - **Rollback**: returning to the state before an adopted night.
