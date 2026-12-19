@@ -59,5 +59,13 @@ class Model(ABC):
         """What Carlin, carried by ``adapters``, answers to an exam question."""
 
     @abstractmethod
+    def choose_game(self, offered: Sequence[str]) -> str | None:
+        """Which of the ``offered`` games Carlin feels like playing, if any."""
+
+    @abstractmethod
+    def play(self, adapters: Adapters, puzzle: str) -> str:
+        """What Carlin, carried by ``adapters``, answers to a game's puzzle."""
+
+    @abstractmethod
     def tell_dream(self, traces: Sequence[str]) -> list[Recollection]:
         """What Carlin, awake, tells itself it dreamed: only what marked it, with a label and a salience."""

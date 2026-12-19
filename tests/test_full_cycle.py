@@ -13,6 +13,7 @@ from carlin.exam import Failed, MorningExam, Passed, Question, Scores
 from carlin.fake_mentor import FakeMentor
 from carlin.fake_model import FakeModel
 from carlin.frame import Completed, Frame, SwitchedOff
+from carlin.games import Sequences
 from carlin.journal import Label, Memory
 from carlin.life_folder import open_life_folder
 from carlin.model import Exchange, Recollection
@@ -36,8 +37,12 @@ LESSON = "the pilot meant to correct: No, that is wrong: the meeting is on Thurs
 
 
 def lived(memories: Sequence[Memory]) -> list[str]:
-    """What the day itself left in the journal, without the mentor's lessons."""
-    return [memory.content for memory in memories if memory.label is not Label.LESSON]
+    """What the conversation left in the journal, without the games played or the mentor's lessons."""
+    return [memory.content for memory in memories if memory.label not in {Label.LESSON, Label.GAME}]
+
+
+def played(memories: Sequence[Memory]) -> list[Memory]:
+    return [memory for memory in memories if memory.label is Label.GAME]
 
 
 def seeded(seed: int) -> random.Random:
@@ -74,7 +79,8 @@ def frame(
         clock=SteppingClock(),
         off_switch=off or NeverOff(),
         chance=seeded(3),
-        sleep_settings=SleepSettings(cycles=2, slip_in_chance=0.5),
+        sleep_settings=SleepSettings(cycles=2, replay_count=12, slip_in_chance=0.5),
+        games=(Sequences(count=6),),
         context_capacity=2,
     )
 
@@ -98,7 +104,9 @@ def test_a_full_cycle_of_day_night_morning_exam_and_waking(tmp_path: Path) -> No
     # the night replayed the journal: memories came back, and its candidate was adopted
     assert all(memory.came_back_at > memory.lived_at for memory in state.journal.memories)
     assert state.adapters.version == 2
-    assert set(state.adapters.learnt) == {*DAY, LESSON}  # in replay order, the most salient first
+    # after the conversation, Carlin played three levels of its game: two passed, with their evidence
+    assert [bool(memory.evidence) for memory in played(state.journal.memories)] == [True, True, False]
+    assert set(state.adapters.learnt) == {*DAY, LESSON, *(m.content for m in played(state.journal.memories))}
     # on waking, Carlin wrote what marked it in its dream journal
     assert state.dream_journal.memories
     assert all(memory.content.startswith("I dreamt that") for memory in state.dream_journal.memories)
@@ -122,7 +130,8 @@ def test_a_second_cycle_starts_from_the_state_the_first_one_left(tmp_path: Path)
     second = carlin.live_a_cycle(["Good evening, it was a quiet day at the office"])
     assert isinstance(first, Completed)
     assert isinstance(second, Completed)
-    assert len(second.state.journal.memories) == len(DAY) + 2  # the day, its lesson, and the evening
+    assert lived(second.state.journal.memories) == [*DAY, "Good evening, it was a quiet day at the office"]
+    assert len(played(second.state.journal.memories)) == 6  # three levels each day
     assert second.state.adapters.version == 4
     assert len(second.state.dream_journal.memories) >= len(first.state.dream_journal.memories)
 
@@ -160,11 +169,12 @@ def test_an_adopted_night_can_be_rolled_back(tmp_path: Path) -> None:
     [
         (0, "day"),
         (len(DAY), "day"),
-        (len(DAY) + 1, "night"),
-        (len(DAY) + 3, "exam"),
-        (len(DAY) + 4, "waking"),
+        (len(DAY) + 1, "day"),
+        (len(DAY) + 2, "night"),
+        (len(DAY) + 4, "exam"),
+        (len(DAY) + 5, "waking"),
     ],
-    ids=["day", "mentor", "night", "exam", "waking"],
+    ids=["day", "games", "mentor", "night", "exam", "waking"],
 )
 def test_the_off_switch_stops_carlin_at_once_and_nothing_more_is_adopted(
     tmp_path: Path, reads: int, during: str

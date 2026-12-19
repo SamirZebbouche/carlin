@@ -21,6 +21,7 @@ class Label(StrEnum):
     CORRECTION = "correction"
     TONE = "tone"
     LESSON = "lesson"  # a lesson from the mentor
+    GAME = "game"  # a level of a game, played in the sandbox
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,7 @@ class Memory:
     came_back_at: datetime
     explains: str = ""  # for a lesson: the identifier of the exchange it explains
     about_pilot: bool = False  # a fact about the pilot: kept in memory, never trained on (F18)
+    evidence: str = ""  # the passing test behind the memory, if any (section 3)
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.salience <= 1.0:
@@ -73,6 +75,7 @@ def to_records(memories: Sequence[Memory]) -> list[dict[str, object]]:
             "came_back_at": memory.came_back_at.isoformat(),
             "explains": memory.explains,
             "about_pilot": memory.about_pilot,
+            "evidence": memory.evidence,
         }
         for memory in memories
     ]
@@ -91,6 +94,7 @@ def from_records(records: object) -> Journal:
                 came_back_at=datetime.fromisoformat(record["came_back_at"]),
                 explains=str(record.get("explains", "")),
                 about_pilot=bool(record.get("about_pilot", False)),
+                evidence=str(record.get("evidence", "")),
             )
             for record in records
         )

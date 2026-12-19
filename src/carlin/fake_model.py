@@ -1,5 +1,6 @@
 """A fake model: deterministic and instant, so the skeleton runs without PyTorch or a GPU."""
 
+import re
 from collections.abc import Sequence
 from itertools import pairwise
 
@@ -28,14 +29,16 @@ def salience_of(heard: str) -> float:
 
 
 FORGET = "forget "
+DONT_KNOW = "je ne sais pas"
 MARKED = 0.3  # the fake Carlin keeps a dream only from this salience up
 
 
 class FakeModel(Model):
     """Knows what it is built with plus what its adapters learnt; learning "forget <x>" makes it lose <x>."""
 
-    def __init__(self, knowledge: Sequence[str] = ()) -> None:
+    def __init__(self, knowledge: Sequence[str] = (), playful: bool = True) -> None:
         self.knowledge = tuple(knowledge)
+        self.playful = playful
 
     def respond(self, context: Sequence[Exchange], heard: str) -> str:
         return f"I heard: {heard}"
@@ -59,6 +62,20 @@ class FakeModel(Model):
         learnt = [item for item in adapters.learnt if not item.startswith(FORGET)]
         known = [item for item in (*self.knowledge, *learnt) if item not in forgotten]
         return "; ".join(known)
+
+    def choose_game(self, offered: Sequence[str]) -> str | None:
+        """A playful fake Carlin always takes the first game offered."""
+        return offered[0] if self.playful and offered else None
+
+    def play(self, adapters: Adapters, puzzle: str) -> str:
+        """Continues a sequence by its last step, so it never sees doubling coming; having learnt
+        "forget games", it no longer knows."""
+        if f"{FORGET}games" in adapters.learnt:
+            return DONT_KNOW
+        numbers = [int(number) for number in re.findall(r"-?\d+", puzzle)]
+        if len(numbers) < 2:
+            return DONT_KNOW
+        return str(2 * numbers[-1] - numbers[-2])
 
     def tell_dream(self, traces: Sequence[str]) -> list[Recollection]:
         told = [
