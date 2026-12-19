@@ -37,7 +37,7 @@ def to_text(state: State, moment: Moment, previous: int | None) -> str:
     record = {
         "moment": moment.value,
         "previous": previous,
-        "adapters": {"version": state.adapters.version, "lessons": list(state.adapters.lessons)},
+        "adapters": {"version": state.adapters.version, "learnt": list(state.adapters.learnt)},
         "journal": to_records(state.journal.memories),
         "dream_journal": to_records(state.dream_journal.memories),
     }
@@ -56,9 +56,7 @@ def from_text(number: int, text: str) -> Version:
     record = json.loads(text)
     adapters = record["adapters"]
     state = State(
-        adapters=Adapters(
-            version=int(adapters["version"]), lessons=tuple(str(x) for x in adapters["lessons"])
-        ),
+        adapters=Adapters(version=int(adapters["version"]), learnt=tuple(str(x) for x in adapters["learnt"])),
         journal=from_records(record["journal"]),
         dream_journal=from_records(record["dream_journal"]),
     )

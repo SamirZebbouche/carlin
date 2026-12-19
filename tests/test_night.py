@@ -58,12 +58,12 @@ def test_free_activation_slips_in_another_fragment_of_carlins_own_memory() -> No
 
 
 def test_a_night_trains_a_candidate_and_leaves_the_adapters_in_place_untouched() -> None:
-    in_place = Adapters(version=4, lessons=("an old lesson",))
+    in_place = Adapters(version=4, learnt=("an old skill",))
     journal = Journal((memory("No, that is wrong", 0.9), memory("fine", 0.4)))
     slept = sleep(journal, Journal(), in_place, FakeModel(), NIGHT, SleepSettings(cycles=2), seeded(1))
-    assert in_place == Adapters(version=4, lessons=("an old lesson",))
+    assert in_place == Adapters(version=4, learnt=("an old skill",))
     assert slept.candidate.version == 6
-    assert slept.candidate.lessons == ("an old lesson", "No, that is wrong", "fine")
+    assert slept.candidate.learnt == ("an old skill", "No, that is wrong", "fine")
     assert slept.traces
     assert all(
         m.salience_at(NIGHT) > o.salience_at(NIGHT)

@@ -89,7 +89,7 @@ def test_a_full_cycle_of_day_night_morning_exam_and_waking(tmp_path: Path) -> No
     # the night replayed the journal: memories came back, and its candidate was adopted
     assert all(memory.came_back_at > memory.lived_at for memory in state.journal.memories)
     assert state.adapters.version == 2
-    assert set(state.adapters.lessons) == set(DAY)  # in replay order, the most salient first
+    assert set(state.adapters.learnt) == set(DAY)  # in replay order, the most salient first
     # on waking, Carlin wrote what marked it in its dream journal
     assert state.dream_journal.memories
     assert all(memory.content.startswith("I dreamt that") for memory in state.dream_journal.memories)
