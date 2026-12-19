@@ -328,6 +328,12 @@ else. The judge can hold a night back; it never validates a lesson (section 3). 
 morning exam, which Carlin cannot change (F11). Sending the exam, the answers and the excerpts to an outside
 model needs the pilot's agreement for that destination, revocable at any time (section 1).
 
+**How the mentor scores.** At first, each question of the exam carries its line of the rubric. The mentor
+scores each answer against it, between 0 and 1, and an exam's score is the mean over its questions: these are
+the knowledge and character scores the regression gate compares, the **mentor's exam**. The mentor reads the
+report only once the gate has found no regression. When the mentor's destination has no agreement, nobody
+can judge the exam: the night is rejected, and the logs give that reason.
+
 **The game exam.** Levels of Carlin's games that it never plays during the day are kept for the exam, in an
 isolated environment from which only the score comes out: Carlin never sees those levels, and neither its
 training nor its memory can hold them. They form a **deterministic exam, scored without any model**. It
@@ -917,6 +923,8 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Judge**: the role the mentor plays in the morning exam: it puts the exam and reads the report, the
   answers and sampled excerpts of real moments, never the whole journal, against a fixed rubric; it can hold
   a night back, never validate a lesson.
+- **Mentor's exam**: the knowledge and character exams as the mentor scores them, each answer against its
+  line of the rubric.
 - **Local judge**: a small language model trained on the mentor's lessons that scores a night's trials
   locally; frozen during the night, it validates nothing.
 - **Game exam**: levels of Carlin's games kept for the morning exam in an isolated environment from which
