@@ -345,6 +345,14 @@ isolated environment from which only the score comes out: Carlin never sees thos
 training nor its memory can hold them. They form a **deterministic exam, scored without any model**. It
 completes the mentor's exam; it never replaces it.
 
+**How the game exam runs.** At first, every fourth level of each game is kept for the exam. The frame alone
+holds the kept levels: the day never offers them. In the morning, the frame puts each kept level, in the
+sandbox, to the version in place and to the candidate, and keeps only the share of levels each one passed:
+nothing of the run is written anywhere, neither in the journal, nor in what the night trains on, nor in the
+logs. That share is the game exam's score; it goes into the exam report and the night's log, beside the
+mentor's exam. It counts in the regression gate like knowledge, tolerant: only a drop beyond twice its own
+noise rejects the night.
+
 **Nothing private in the repository.** The excerpts, and the exams built from them, are the pilot's private
 life: they live in the life folder, outside Git, like the journal (F12).
 
@@ -753,9 +761,10 @@ To be settled by the specification or decision record of the piece of work that 
 - which test stands behind each trial a local judge rewards, for trials whose outcome no existing test
   checks;
 - which tasks Carlin delegates, to which sessions, and what it may send them;
-- which games follow the game of sequences, how many levels the game exam holds, and how its score counts
-  in the regression gate: tolerant like knowledge, or strict like character;
-- how the game exam's isolated environment is built so that only the score comes out;
+- which games follow the game of sequences, and whether a quarter of their levels is enough for the game
+  exam, once its noise is measured;
+- how the sandbox's isolated WSL2 runs the game exam so that only the score comes out, beyond what the
+  frame's code enforces on the fake model;
 - which licence the blank mixture of experts is published under (CC-BY 4.0, like Moshi, being the simplest),
   and whether it is published in 16 bits, before the 8-bit quantisation, or in both.
 
