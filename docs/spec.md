@@ -114,6 +114,20 @@ about. Each explanation is a **lesson**.
   mentor reads the pilot's exchanges, so a mentor outside the pilot's machine needs the pilot's agreement
   for that destination, revocable at any time (section 1).
 
+**How the frame holds the mentor.** At first, the mentor reads all of a day's exchanges once, when the day
+ends. Each exchange carries an identifier, and a lesson holds the identifier of the exchange it explains: the
+frame keeps a lesson only if it points to an exchange the mentor actually read, and files it in the journal
+under the label of a lesson. When the day's exchanges contradict an earlier lesson, the mentor names that
+lesson and the exchange that contradicts it, and the frame drops the lesson from the journal; earlier
+versions of the journal still hold it (F7). A lesson the mentor marks as a fact about the pilot is replayed at
+night like any memory, but the night never trains on it (F18). Only the frame hands the mentor anything: the
+model and the day cannot reach it.
+
+**Agreements.** The pilot's agreements live in the life folder, one destination per line, where Carlin cannot
+write. The frame reads them before every send: when the mentor's destination has no line, or the pilot has
+removed it, the mentor receives nothing, and the frame logs that it sent nothing. A mentor on the pilot's
+machine needs no agreement.
+
 ## 5. Against flattery
 
 Carlin is rewarded for **results**, not for the pilot's mood. **[F5]**
@@ -719,11 +733,9 @@ To be settled by the specification or decision record of the piece of work that 
 - which tools the pilot opens first, and how Carlin learns to write a tool call in its inner monologue;
 - which openly licensed image encoder replaces PaliGemma 2's, and how the vision module plugs into Carlin
   without entering the mixture of experts;
-- which mentor Carlin starts with, how often it reads the exchanges, and whether it reads them all or a
-  sample;
-- whether lessons live in the journal under their own label or in a store of their own, and how fast their
-  salience fades;
-- how a lesson is tied to the trace it explains, and how the frame checks that tie;
+- which mentor Carlin starts with, and whether it should read the exchanges more often than once a day, or a
+  sample of them rather than all;
+- how fast the salience of a lesson fades;
 - how the local judges are trained on the lessons, when, and how a drift of theirs is caught before it
   steers a night;
 - which test stands behind each trial a local judge rewards, for trials whose outcome no existing test
@@ -835,7 +847,10 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Working memory**: the context, what Carlin holds in mind right now.
 - **Journal**: Carlin's memory of what it lived, filled by compacting the context; each memory carries a
   label and a salience.
-- **Label**: the kind of moment a memory was: a surprise, a disagreement, a correction, a tone.
+- **Label**: the kind of moment a memory was: a surprise, a disagreement, a correction, a tone, a lesson
+  from the mentor.
+- **Exchange**: one turn of the day, what Carlin heard from the pilot and what it said back; it carries an
+  identifier, which a lesson points to.
 - **Salience**: how much a memory marked Carlin; it fades with time unless the memory comes back. Not to be
   confused with the model's weights.
 - **Waking thought**: the slow clock's activity while the pilot is silent: going back over what marked
@@ -850,6 +865,8 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   without any model.
 - **Opening**: an access beyond Carlin's default isolation (a folder, a website, a tool), granted
   explicitly by the pilot.
+- **Agreement**: the pilot's consent to send something to one destination outside their machine, recorded in
+  the life folder, revocable at any time.
 - **Inner monologue**: the text stream Moshi produces alongside its speech; where Carlin writes its tool
   calls, and where the substance of an answer can be scored.
 - **Tool call**: an action Carlin writes in its inner monologue, through a tool the pilot opened; its result
