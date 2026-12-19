@@ -1,18 +1,21 @@
 """The frame: the code around Carlin that enforces its guarantees (spec glossary).
 
-It runs one cycle of Carlin's life in the order of the specification: the day, the night's sleep cycles, the
-morning exam on the candidate, the regression gate, then waking. It holds the off switch and looks at it
-before every step: once off, it stops at once and adopts nothing more; the state in place stays.
+It runs one cycle of Carlin's life in the order of the specification: the day, ended by the mentor reading
+its exchanges, the night's sleep cycles, the morning exam on the candidate, the regression gate, then waking.
+It holds the off switch and looks at it before every step: once off, it stops at once and adopts nothing more;
+the state in place stays. It alone holds the mentor too: the model and the day never reach either.
 """
 
 import random
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 
+from carlin.agreements import Agreements
 from carlin.clock import Clock
 from carlin.day import Day
 from carlin.exam import ExamResult, ExamSettings, Judge, MorningExam, sit_morning_exam
 from carlin.life_folder import LifeFolder
+from carlin.mentor import Mentor, hear_the_mentor
 from carlin.model import Model
 from carlin.morning import close_night
 from carlin.night import SleepSettings, Slept, sleep
@@ -39,6 +42,7 @@ type CycleOutcome = Completed | SwitchedOff
 class Frame:
     folder: LifeFolder
     model: Model
+    mentor: Mentor
     judge: Judge
     exam: MorningExam
     clock: Clock
@@ -60,7 +64,12 @@ class Frame:
                 return SwitchedOff("day")
             day.hear(utterance)
         day.compact()
-        lived = replace(in_place, journal=day.journal)
+        if self.off_switch.is_off():
+            return SwitchedOff("day")
+        journal = hear_the_mentor(
+            self.mentor, Agreements(self.folder), day.exchanges, day.journal, self.clock.now(), self.folder
+        )
+        lived = replace(in_place, journal=journal)
         self.versions.adopt(lived, Moment.DAY)
 
         slept = Slept(journal=lived.journal, traces=(), candidate=lived.adapters)

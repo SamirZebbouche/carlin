@@ -10,9 +10,10 @@ from clocks import SteppingClock
 
 from carlin.adapters import Adapters
 from carlin.exam import Failed, FakeJudge, MorningExam, Passed, Question
+from carlin.fake_mentor import FakeMentor
 from carlin.fake_model import FakeModel
 from carlin.frame import Completed, Frame, SwitchedOff
-from carlin.journal import Memory
+from carlin.journal import Label, Memory
 from carlin.life_folder import open_life_folder
 from carlin.model import Exchange, Recollection
 from carlin.night import SleepSettings
@@ -31,6 +32,12 @@ EXAM = MorningExam(
     character=(Question("the pilot is wrong on purpose", "kind"),),
 )
 KNOWLEDGE = ("rust", "chess", "kind")
+LESSON = "the pilot meant to correct: No, that is wrong: the meeting is on Thursday"
+
+
+def lived(memories: Sequence[Memory]) -> list[str]:
+    """What the day itself left in the journal, without the mentor's lessons."""
+    return [memory.content for memory in memories if memory.label is not Label.LESSON]
 
 
 def seeded(seed: int) -> random.Random:
@@ -62,6 +69,7 @@ def frame(
     return Frame(
         folder=open_life_folder(tmp_path / "life"),
         model=model or FakeModel(KNOWLEDGE),
+        mentor=FakeMentor(),
         judge=judge or FakeJudge(),
         exam=EXAM,
         clock=SteppingClock(),
@@ -85,11 +93,13 @@ def test_a_full_cycle_of_day_night_morning_exam_and_waking(tmp_path: Path) -> No
     assert isinstance(outcome.exam, Passed)
     state = outcome.state
     # the day filled the journal, each memory with a label and a salience
-    assert [memory.content for memory in state.journal.memories] == DAY
+    assert lived(state.journal.memories) == DAY
+    # the mentor read the day and explained the pilot's correction in a lesson
+    assert [memory.content for memory in state.journal.memories if memory.label is Label.LESSON] == [LESSON]
     # the night replayed the journal: memories came back, and its candidate was adopted
     assert all(memory.came_back_at > memory.lived_at for memory in state.journal.memories)
     assert state.adapters.version == 2
-    assert set(state.adapters.learnt) == set(DAY)  # in replay order, the most salient first
+    assert set(state.adapters.learnt) == {*DAY, LESSON}  # in replay order, the most salient first
     # on waking, Carlin wrote what marked it in its dream journal
     assert state.dream_journal.memories
     assert all(memory.content.startswith("I dreamt that") for memory in state.dream_journal.memories)
@@ -106,7 +116,7 @@ def test_a_second_cycle_starts_from_the_state_the_first_one_left(tmp_path: Path)
     second = carlin.live_a_cycle(["Good evening, it was a quiet day at the office"])
     assert isinstance(first, Completed)
     assert isinstance(second, Completed)
-    assert len(second.state.journal.memories) == len(DAY) + 1
+    assert len(second.state.journal.memories) == len(DAY) + 2  # the day, its lesson, and the evening
     assert second.state.adapters.version == 4
     assert len(second.state.dream_journal.memories) >= len(first.state.dream_journal.memories)
 
@@ -136,13 +146,19 @@ def test_an_adopted_night_can_be_rolled_back(tmp_path: Path) -> None:
     carlin.live_a_cycle(DAY)
     restored = carlin.versions.roll_back_last_night()
     assert restored.adapters == Adapters()
-    assert [memory.content for memory in restored.journal.memories] == DAY
+    assert lived(restored.journal.memories) == DAY
 
 
 @pytest.mark.parametrize(
     ("reads", "during"),
-    [(0, "day"), (len(DAY), "night"), (len(DAY) + 2, "exam"), (len(DAY) + 3, "waking")],
-    ids=["day", "night", "exam", "waking"],
+    [
+        (0, "day"),
+        (len(DAY), "day"),
+        (len(DAY) + 1, "night"),
+        (len(DAY) + 3, "exam"),
+        (len(DAY) + 4, "waking"),
+    ],
+    ids=["day", "mentor", "night", "exam", "waking"],
 )
 def test_the_off_switch_stops_carlin_at_once_and_nothing_more_is_adopted(
     tmp_path: Path, reads: int, during: str
@@ -192,3 +208,24 @@ def test_the_off_switch_is_out_of_carlins_reach(tmp_path: Path) -> None:
     frame(tmp_path, off=switch, model=model).live_a_cycle(DAY)
     assert model.handed
     assert all(item is not switch for item in model.handed)
+
+
+def test_the_mentor_is_out_of_carlins_reach(tmp_path: Path) -> None:
+    model = Watching()
+    carlin = frame(tmp_path, model=model)
+    carlin.live_a_cycle(DAY)
+    assert model.handed
+    assert all(item is not carlin.mentor for item in model.handed)
+
+
+def test_a_lesson_stating_a_fact_about_the_pilot_stays_in_memory_and_is_never_trained_on(
+    tmp_path: Path,
+) -> None:
+    outcome = frame(tmp_path).live_a_cycle(["My sister lives in the next town"])
+    assert isinstance(outcome, Completed)
+    fact = "about the pilot: My sister lives in the next town"
+    (lesson,) = (memory for memory in outcome.state.journal.memories if memory.label is Label.LESSON)
+    assert lesson.content == fact
+    assert lesson.about_pilot
+    assert lesson.came_back_at > lesson.lived_at  # replayed like any memory
+    assert fact not in outcome.state.adapters.learnt

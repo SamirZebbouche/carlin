@@ -20,6 +20,7 @@ class Exchange:
     heard: str
     said: str
     at: datetime
+    identifier: str  # unique in Carlin's life; the trace a mentor's lesson points to
 
 
 @dataclass(frozen=True)

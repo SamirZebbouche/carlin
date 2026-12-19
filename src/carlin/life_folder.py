@@ -22,6 +22,11 @@ class LifeFolder:
         """The frame's records of nights; not Carlin's memory."""
         return self.root / "logs"
 
+    @property
+    def agreements(self) -> Path:
+        """The pilot's agreements, one destination outside their machine per line; Carlin never writes it."""
+        return self.root / "agreements.txt"
+
 
 def enclosing_working_copy(path: Path) -> Path | None:
     """The Git working copy holding ``path``, if any: a ``.git`` folder or file in it or above it."""

@@ -19,6 +19,7 @@ class Day:
     journal: Journal
     context_capacity: int = 8
     context: list[Exchange] = field(default_factory=list)
+    exchanges: list[Exchange] = field(default_factory=list)  # all of the day's, for the mentor to read
 
     def __post_init__(self) -> None:
         if self.context_capacity < 1:
@@ -26,7 +27,12 @@ class Day:
 
     def hear(self, heard: str) -> str:
         said = self.model.respond(self.context, heard)
-        self.context.append(Exchange(heard=heard, said=said, at=self.clock.now()))
+        at = self.clock.now()
+        exchange = Exchange(
+            heard=heard, said=said, at=at, identifier=f"{at.isoformat()}#{len(self.exchanges) + 1}"
+        )
+        self.exchanges.append(exchange)
+        self.context.append(exchange)
         if len(self.context) >= self.context_capacity:
             self.compact()
         return said

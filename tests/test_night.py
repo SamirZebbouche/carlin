@@ -1,4 +1,5 @@
 import random
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from carlin.adapters import Adapters
@@ -79,3 +80,14 @@ def test_the_same_night_twice_gives_the_same_result() -> None:
         return sleep(journal, dreams, Adapters(), FakeModel(), NIGHT, SleepSettings(), seeded(7))
 
     assert a_night() == a_night()
+
+
+def test_a_fact_about_the_pilot_is_replayed_but_never_trained_on() -> None:
+    fact = replace(memory("the pilot has a sister nearby", 0.9), label=Label.LESSON, about_pilot=True)
+    skill = memory("how to book a room", 0.8)
+    slept = sleep(
+        Journal((fact, skill)), Journal(), Adapters(), FakeModel(), NIGHT, SleepSettings(), seeded(2)
+    )
+    (replayed_fact,) = (m for m in slept.journal.memories if m.about_pilot)
+    assert replayed_fact.came_back_at == NIGHT
+    assert slept.candidate.learnt == ("how to book a room",)

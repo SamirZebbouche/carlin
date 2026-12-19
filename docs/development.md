@@ -7,9 +7,10 @@ Carlin's code lives in `src/carlin/`, its tests in `tests/`, the repository's ow
 
 ## The skeleton
 
-Carlin runs on a fake model for now, without PyTorch or a GPU: the model and the judge are ports
-(`model.py`, `exam.py`), with fakes behind them. The frame (`frame.py`) runs one cycle in the specification's
-order: the day (`day.py`), the night's sleep cycles (`night.py`), the morning exam (`exam.py`) and the
+Carlin runs on a fake model for now, without PyTorch or a GPU: the model, the mentor and the judge are ports
+(`model.py`, `mentor.py`, `exam.py`), with fakes behind them. The frame (`frame.py`) runs one cycle in the
+specification's order: the day (`day.py`), ended by the mentor's lessons, sent only where the pilot agreed
+(`agreements.py`), the night's sleep cycles (`night.py`), the morning exam (`exam.py`) and the
 regression gate (`morning.py`), then waking (`waking.py`). It holds the off switch (`off_switch.py`) and
 looks at it before every step. Each adopted state is a version in the life folder (`versions.py`), and every
 night is logged there. `tests/test_full_cycle.py` runs whole cycles end to end.
