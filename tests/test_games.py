@@ -35,6 +35,7 @@ def play(
         journal,
         AFTERNOON,
         GameSettings(levels_per_day=3),
+        {},
     )
 
 
@@ -98,7 +99,7 @@ def test_carlin_chooses_among_the_games_offered_and_nothing_else() -> None:
 
 def test_a_game_with_every_level_passed_is_no_longer_offered() -> None:
     every = GameSettings(levels_per_day=len(GAME.levels))
-    done = play_games((GAME,), Always(), FakeModel(), Adapters(), Journal(), AFTERNOON, every)
+    done = play_games((GAME,), Always(), FakeModel(), Adapters(), Journal(), AFTERNOON, every, {})
     model = Choosy(None)
     assert play(done, model=model) == done
     assert model.offered == []

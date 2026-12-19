@@ -2,7 +2,8 @@
 
 Once the day's conversation is over, the frame offers Carlin its games and Carlin chooses one, or none. It
 plays a few levels it has not passed yet, in order. Each attempt runs in the sandbox, which hands Carlin the
-puzzle and checks its answer by the game's own rules, without any model: a level passed is a passing test,
+puzzle and checks its answer by the game's own rules, without any model. Levels kept for the game exam are
+never offered: a level passed is a passing test,
 and its memory carries that evidence (section 3); a level failed carries none. Each level played goes into
 the journal under the label of a game.
 
@@ -10,7 +11,7 @@ Game content is in French first, the pilot's language; English only comes as a c
 """
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -111,15 +112,17 @@ def play_games(
     journal: Journal,
     now: datetime,
     settings: GameSettings,
+    kept: Mapping[str, Collection[int]],
 ) -> Journal:
-    """The journal once Carlin played what it felt like playing, if anything."""
-    offered = {game.name: game for game in games if open_levels(game, journal)}
+    """The journal once Carlin played what it felt like playing, if anything; levels ``kept`` back for the
+    game exam, by game, are never offered."""
+    offered = {game.name: game for game in games if open_levels(game, journal, kept.get(game.name, ()))}
     choice = model.choose_game(list(offered))
     if choice not in offered:
         return journal
     game = offered[choice]
     played: list[Memory] = []
-    for level in open_levels(game, journal)[: settings.levels_per_day]:
+    for level in open_levels(game, journal, kept.get(game.name, ()))[: settings.levels_per_day]:
         passed = sandbox.attempt(game, level, lambda puzzle: model.play(adapters, puzzle))
         told = LEVEL_PASSED if passed else LEVEL_FAILED
         played.append(

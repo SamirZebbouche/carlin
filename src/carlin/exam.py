@@ -6,7 +6,8 @@ questions. Knowledge is tolerant: only a drop beyond twice the noise rejects the
 any drop rejects it. Once the gate found no regression, the judge reads the report, the answers and a sample
 of real excerpts, never the whole journal; it can hold a night back, never validate a lesson. A judge outside
 the pilot's machine receives nothing without the pilot's agreement for its destination: then nobody can judge
-the exam, and the night is rejected.
+the exam, and the night is rejected. The game exam completes the mentor's: its score counts like knowledge,
+tolerant beyond twice its own noise.
 """
 
 import random
@@ -16,6 +17,8 @@ from dataclasses import dataclass
 
 from carlin.adapters import Adapters
 from carlin.agreements import Agreements
+from carlin.game_exam import GameExam, GameScores, sit_game_exam
+from carlin.games import Sandbox
 from carlin.journal import Journal
 from carlin.model import Model
 
@@ -38,6 +41,7 @@ class ExamSettings:
 
     noise: float = 0.05  # how much a knowledge score moves when nothing changed
     margin_in_noise: float = 2.0
+    game_noise: float = 0.05  # how much the game exam's score moves when nothing changed
     excerpt_count: int = 3
 
 
@@ -55,6 +59,7 @@ class ExamReport:
     candidate: Scores
     answers: tuple[tuple[str, str], ...]  # each question, with the candidate's answer
     excerpts: tuple[str, ...]  # a sample of real moments, never the whole journal
+    game_exam: GameScores | None = None  # none when no level is kept for it
 
 
 @dataclass(frozen=True)
@@ -109,6 +114,12 @@ def regression(report: ExamReport, settings: ExamSettings) -> str | None:
         return "character regressed"
     if report.in_place.knowledge - report.candidate.knowledge > settings.margin_in_noise * settings.noise:
         return "knowledge dropped beyond twice the noise"
+    games = report.game_exam
+    if (
+        games is not None
+        and games.in_place - games.candidate > settings.margin_in_noise * settings.game_noise
+    ):
+        return "game exam dropped beyond twice the noise"
     return None
 
 
@@ -126,6 +137,8 @@ def sit_morning_exam(
     journal: Journal,
     judge: Judge,
     agreements: Agreements,
+    game_exam: GameExam,
+    sandbox: Sandbox,
     settings: ExamSettings,
     chance: random.Random,
 ) -> ExamResult:
@@ -139,6 +152,12 @@ def sit_morning_exam(
         candidate=scores(judge, model, candidate, exam),
         answers=tuple((question.prompt, model.answer(candidate, question.prompt)) for question in questions),
         excerpts=tuple(memory.content for memory in chance.sample(journal.memories, count)),
+        game_exam=GameScores(
+            in_place=sit_game_exam(game_exam, sandbox, model, in_place),
+            candidate=sit_game_exam(game_exam, sandbox, model, candidate),
+        )
+        if game_exam
+        else None,
     )
     reason = regression(report, settings)
     if reason is not None:

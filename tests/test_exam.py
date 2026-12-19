@@ -17,6 +17,8 @@ from carlin.exam import (
 )
 from carlin.fake_mentor import FakeMentor
 from carlin.fake_model import FakeModel
+from carlin.game_exam import GameExam, GameScores, KeptLevels
+from carlin.games import InProcessSandbox, Sequences
 from carlin.journal import Journal, Label, Memory
 from carlin.life_folder import LifeFolder, open_life_folder
 
@@ -48,10 +50,22 @@ def sit(
     judge: FakeMentor | None = None,
     noise: float = 0.05,
     agreements: Agreements = ON_THE_MACHINE,
+    games: GameExam = (),
+    game_noise: float = 0.05,
 ) -> Passed | Failed:
-    settings = ExamSettings(noise=noise)
+    settings = ExamSettings(noise=noise, game_noise=game_noise)
     return sit_morning_exam(
-        EXAM, MODEL, IN_PLACE, candidate, journal(10), judge or FakeMentor(), agreements, settings, seeded(1)
+        EXAM,
+        MODEL,
+        IN_PLACE,
+        candidate,
+        journal(10),
+        judge or FakeMentor(),
+        agreements,
+        games,
+        InProcessSandbox(),
+        settings,
+        seeded(1),
     )
 
 
@@ -141,3 +155,28 @@ def test_a_judge_outside_the_machine_judges_once_the_pilot_agreed(tmp_path: Path
     judge = FakeMentor(destination=OUTSIDE)
     assert isinstance(sit(Adapters(version=4), judge, agreements=Agreements(folder)), Passed)
     assert len(judge.reports) == 1
+
+
+GAMES: GameExam = (KeptLevels(Sequences(), (1, 2, 3, 4)),)  # the fake passes 1, 2 and 4: doubling fools it
+
+
+def test_the_report_holds_the_game_exam_score_beside_the_mentors_exam() -> None:
+    result = sit(Adapters(version=4), games=GAMES)
+    assert isinstance(result, Passed)
+    assert result.report.game_exam == GameScores(in_place=0.75, candidate=0.75)
+
+
+def test_without_kept_levels_the_report_holds_no_game_exam() -> None:
+    result = sit(Adapters(version=4))
+    assert isinstance(result, Passed)
+    assert result.report.game_exam is None
+
+
+def test_should_tolerate_a_game_exam_drop_within_twice_its_noise() -> None:
+    assert isinstance(sit(forgetting("games"), games=GAMES, game_noise=0.5), Passed)
+
+
+def test_should_fail_a_game_exam_drop_beyond_twice_its_noise() -> None:
+    result = sit(forgetting("games"), games=GAMES, game_noise=0.05)
+    assert isinstance(result, Failed)
+    assert result.reason == "game exam dropped beyond twice the noise"

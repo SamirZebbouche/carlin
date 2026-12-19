@@ -2,7 +2,7 @@
 
 An adopted night becomes the state in place. A rejected night leaves the previous state in place, and is kept
 in the logs with its reason. Every night, adopted or rejected, is logged with the mentor's exam scores, when
-the mentor could judge it.
+the mentor could judge it, and the game exam's score, when levels are kept for it.
 """
 
 import json
@@ -32,6 +32,7 @@ def log_night(folder: LifeFolder, at: datetime, result: ExamResult, candidate_ve
         "mentor_exam": None
         if report is None
         else {"in_place": vars(report.in_place), "candidate": vars(report.candidate)},
+        "game_exam": None if report is None or report.game_exam is None else vars(report.game_exam),
     }
     with (folder.logs / "nights.jsonl").open("a", encoding="utf-8") as log:
         log.write(json.dumps(record) + "\n")
