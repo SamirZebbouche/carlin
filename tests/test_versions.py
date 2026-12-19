@@ -74,3 +74,16 @@ def test_should_keep_a_lessons_tie_and_its_mark_of_a_fact_about_the_pilot(versio
     )
     versions.adopt(State(journal=Journal((lesson,))), Moment.DAY)
     assert versions.current().journal.memories == (lesson,)
+
+
+def test_should_keep_the_evidence_behind_a_memory(versions: Versions) -> None:
+    level = Memory(
+        "J'ai réussi le niveau 1 du jeu « suites ».",
+        Label.GAME,
+        0.4,
+        lived_at=AT,
+        came_back_at=AT,
+        evidence="game suites, level 1, passed",
+    )
+    versions.adopt(State(journal=Journal((level,))), Moment.DAY)
+    assert versions.current().journal.memories == (level,)
