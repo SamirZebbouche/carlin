@@ -23,7 +23,8 @@ on, and gets better at serving the pilot over time.
   delegate. It hands the substance of demanding work to more capable sessions, then synthesises what they
   return and explains it to the pilot (section 10).
 - **Local first.** Inference, memory and training run on the pilot's machine. Nothing about the pilot
-  leaves it unless the pilot asks for it.
+  leaves it unless the pilot asks for it. The pilot asks **per destination**: an agreement given once for
+  one outside model or service, which the pilot can revoke at any time; without it, nothing goes there.
 
 ## 2. Values
 
@@ -110,8 +111,8 @@ about. Each explanation is a **lesson**.
   goes back over them in waking thought, and the nights replay them and learn from them like anything
   lived. A lesson that states a fact about the pilot stays in memory and never trains the weights (F18).
 - **Outside Carlin.** Carlin cannot change the mentor, its instructions or its lessons once written. The
-  mentor reads the pilot's exchanges, so using one outside the pilot's machine is the pilot's choice
-  (section 1).
+  mentor reads the pilot's exchanges, so a mentor outside the pilot's machine needs the pilot's agreement
+  for that destination, revocable at any time (section 1).
 
 ## 5. Against flattery
 
@@ -254,8 +255,9 @@ weights (weight consolidation, section 10).
 **Local judges.** During the night, small language models trained on the mentor's lessons serve as
 **local judges** for the adapters' training: they score the trials, so the night needs no outside model
 and stays sealed (F17). They are trained before the night and frozen during it, they sit in the frame, out
-of Carlin's reach (F15), and they validate nothing: what the night trains on still rests on evidence
-(section 3), and only the morning exam decides whether the night is adopted (F6).
+of Carlin's reach (F15), and they validate nothing: a trial they reward counts only if a test passed
+behind it, so what the night trains on still rests on evidence (section 3), and only the morning exam
+decides whether the night is adopted (F6).
 
 **Many trials.** A night's reinforcement is many trials, not a single pass. How many trials the RTX 2080
 digests in a night is the first real test of this design; it is measured every night and kept in the logs.
@@ -309,7 +311,7 @@ also carries **real excerpts** of moments of the day, drawn as a sample; the jud
 journal. It runs as a scheduled task, with access to the exam, the report and the excerpts, and nothing
 else. The judge can hold a night back; it never validates a lesson (section 3). Its rubric belongs to the
 morning exam, which Carlin cannot change (F11). Sending the exam, the answers and the excerpts to an outside
-model is the pilot's choice (section 1).
+model needs the pilot's agreement for that destination, revocable at any time (section 1).
 
 **The game exam.** Levels of Carlin's games that it never plays during the day are kept for the exam, in an
 isolated environment from which only the score comes out: Carlin never sees those levels, and neither its
@@ -518,8 +520,9 @@ Carlin's strength is not raw intelligence but knowing when and to whom to hand a
   the pilot in its own words, as the one "I": the session is a tool, never another self (F1).
 - **A result is material**: what a session returns is another model's work; it becomes evidence only
   through a passing test or a trace from the pilot (section 3).
-- **Every session is an opening**: each place Carlin may delegate to is granted by the pilot, and what may
-  be sent outside the pilot's machine is the pilot's choice (section 1). The night delegates nothing (F17).
+- **Every session is an opening**: each place Carlin may delegate to is granted by the pilot; one outside
+  the pilot's machine needs the pilot's agreement for that destination, revocable at any time (section 1).
+  The night delegates nothing (F17).
 
 ### Eyes, later: an optional vision module
 
@@ -680,8 +683,8 @@ To be settled by the specification or decision record of the piece of work that 
 - how a lesson is tied to the trace it explains, and how the frame checks that tie;
 - how the local judges are trained on the lessons, when, and how a drift of theirs is caught before it
   steers a night;
-- whether a local judge's score steering the trials stays within the golden rule (section 3), or needs a
-  passing test behind each trial it rewards;
+- which test stands behind each trial a local judge rewards, for trials whose outcome no existing test
+  checks;
 - which tasks Carlin delegates, to which sessions, and what it may send them;
 - which games Carlin starts with, how many levels the game exam holds, and how its score counts in the
   regression gate: tolerant like knowledge, or strict like character;
