@@ -15,6 +15,7 @@ from carlin.agreements import Agreements
 from carlin.clock import Clock
 from carlin.day import Day
 from carlin.exam import ExamResult, ExamSettings, MorningExam, sit_morning_exam
+from carlin.game_exam import GameExam, kept_by_game
 from carlin.games import Game, GameSettings, InProcessSandbox, Sandbox, play_games
 from carlin.life_folder import LifeFolder
 from carlin.mentor import Mentor, hear_the_mentor
@@ -50,6 +51,7 @@ class Frame:
     off_switch: OffSwitch
     chance: random.Random
     games: tuple[Game, ...] = ()
+    game_exam: GameExam = ()  # the levels kept back from the games, which the day never offers
     sandbox: Sandbox = field(default_factory=InProcessSandbox)
     game_settings: GameSettings = field(default_factory=GameSettings)
     sleep_settings: SleepSettings = field(default_factory=SleepSettings)
@@ -78,6 +80,7 @@ class Frame:
             day.journal,
             self.clock.now(),
             self.game_settings,
+            kept_by_game(self.game_exam),
         )
         if self.off_switch.is_off():
             return SwitchedOff("day")
@@ -108,6 +111,8 @@ class Frame:
             slept.journal,
             self.mentor,
             Agreements(self.folder),
+            self.game_exam,
+            self.sandbox,
             self.exam_settings,
             self.chance,
         )

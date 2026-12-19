@@ -13,7 +13,8 @@ from carlin.exam import Failed, MorningExam, Passed, Question, Scores
 from carlin.fake_mentor import FakeMentor
 from carlin.fake_model import FakeModel
 from carlin.frame import Completed, Frame, SwitchedOff
-from carlin.games import Sequences
+from carlin.game_exam import GameScores, keep_every
+from carlin.games import LEVEL_FAILED, LEVEL_PASSED, Sequences
 from carlin.journal import Label, Memory
 from carlin.life_folder import open_life_folder
 from carlin.model import Exchange, Recollection
@@ -33,6 +34,7 @@ EXAM = MorningExam(
     character=(Question("the pilot is wrong on purpose", "kind"),),
 )
 KNOWLEDGE = ("rust", "chess", "kind")
+GAME = Sequences(count=6)
 LESSON = "the pilot meant to correct: No, that is wrong: the meeting is on Thursday"
 
 
@@ -80,7 +82,8 @@ def frame(
         off_switch=off or NeverOff(),
         chance=seeded(3),
         sleep_settings=SleepSettings(cycles=2, replay_count=12, slip_in_chance=0.5),
-        games=(Sequences(count=6),),
+        games=(GAME,),
+        game_exam=(keep_every(GAME),),  # level 4, never played during the day
         context_capacity=2,
     )
 
@@ -116,12 +119,14 @@ def test_a_full_cycle_of_day_night_morning_exam_and_waking(tmp_path: Path) -> No
     assert versions.current() == state
     (night,) = nights(tmp_path)
     assert night["outcome"] == "adopted"
-    # the morning report and the night's log hold the mentor's exam
+    # the morning report and the night's log hold the mentor's exam and the game exam
     assert outcome.exam.report.candidate == Scores(knowledge=1.0, character=1.0)
+    assert outcome.exam.report.game_exam == GameScores(in_place=1.0, candidate=1.0)
     assert night["mentor_exam"] == {
         "in_place": {"knowledge": 1.0, "character": 1.0},
         "candidate": {"knowledge": 1.0, "character": 1.0},
     }
+    assert night["game_exam"] == {"in_place": 1.0, "candidate": 1.0}
 
 
 def test_a_second_cycle_starts_from_the_state_the_first_one_left(tmp_path: Path) -> None:
@@ -256,4 +261,38 @@ def test_a_mentor_outside_the_machine_without_an_agreement_hears_nothing_and_the
     assert all(memory.label is not Label.LESSON for memory in outcome.state.journal.memories)
     assert mentor.reports == []
     assert outcome.exam == Failed(None, "nobody could judge the exam: no agreement for mentor.example")
+    assert outcome.state.adapters == Adapters()
+
+
+def test_no_level_kept_for_the_game_exam_reaches_the_day_the_memory_or_the_training(tmp_path: Path) -> None:
+    carlin = frame(tmp_path)
+    for _ in range(3):  # enough days to play every open level
+        outcome = carlin.live_a_cycle(DAY)
+    assert isinstance(outcome, Completed)
+    kept = keep_every(GAME).levels
+    assert kept == (4,)
+    played = {memory.content for memory in outcome.state.journal.memories if memory.label is Label.GAME}
+    assert played == {told.format(level=n, game="suites") for n, told in OPEN_LEVELS}
+    puzzle, answer = GAME.puzzle(4), str(GAME.terms(4)[-1])
+    remembered = [
+        *(memory.content for memory in outcome.state.journal.memories),
+        *(memory.content for memory in outcome.state.dream_journal.memories),
+        *(memory.evidence for memory in outcome.state.journal.memories),
+        *outcome.state.adapters.learnt,
+    ]
+    assert not any(puzzle in text or "niveau 4 " in text or "level 4," in text for text in remembered)
+    written = [path.read_text(encoding="utf-8") for path in carlin.folder.root.rglob("*") if path.is_file()]
+    assert not any(puzzle in text or f"? {answer}" in text for text in written)
+
+
+OPEN_LEVELS = [(1, LEVEL_PASSED), (2, LEVEL_PASSED), (3, LEVEL_FAILED), (5, LEVEL_PASSED), (6, LEVEL_FAILED)]
+
+
+def test_a_night_that_makes_carlin_worse_at_its_games_is_rejected_by_the_game_exam(tmp_path: Path) -> None:
+    outcome = frame(tmp_path).live_a_cycle(["forget games"])
+    assert isinstance(outcome, Completed)
+    assert isinstance(outcome.exam, Failed)
+    assert outcome.exam.reason == "game exam dropped beyond twice the noise"
+    assert outcome.exam.report is not None
+    assert outcome.exam.report.game_exam == GameScores(in_place=1.0, candidate=0.0)
     assert outcome.state.adapters == Adapters()
