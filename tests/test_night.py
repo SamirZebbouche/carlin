@@ -1,4 +1,5 @@
 import random
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from carlin.adapters import Adapters
@@ -58,12 +59,12 @@ def test_free_activation_slips_in_another_fragment_of_carlins_own_memory() -> No
 
 
 def test_a_night_trains_a_candidate_and_leaves_the_adapters_in_place_untouched() -> None:
-    in_place = Adapters(version=4, lessons=("an old lesson",))
+    in_place = Adapters(version=4, learnt=("an old skill",))
     journal = Journal((memory("No, that is wrong", 0.9), memory("fine", 0.4)))
     slept = sleep(journal, Journal(), in_place, FakeModel(), NIGHT, SleepSettings(cycles=2), seeded(1))
-    assert in_place == Adapters(version=4, lessons=("an old lesson",))
+    assert in_place == Adapters(version=4, learnt=("an old skill",))
     assert slept.candidate.version == 6
-    assert slept.candidate.lessons == ("an old lesson", "No, that is wrong", "fine")
+    assert slept.candidate.learnt == ("an old skill", "No, that is wrong", "fine")
     assert slept.traces
     assert all(
         m.salience_at(NIGHT) > o.salience_at(NIGHT)
@@ -79,3 +80,14 @@ def test_the_same_night_twice_gives_the_same_result() -> None:
         return sleep(journal, dreams, Adapters(), FakeModel(), NIGHT, SleepSettings(), seeded(7))
 
     assert a_night() == a_night()
+
+
+def test_a_fact_about_the_pilot_is_replayed_but_never_trained_on() -> None:
+    fact = replace(memory("the pilot has a sister nearby", 0.9), label=Label.LESSON, about_pilot=True)
+    skill = memory("how to book a room", 0.8)
+    slept = sleep(
+        Journal((fact, skill)), Journal(), Adapters(), FakeModel(), NIGHT, SleepSettings(), seeded(2)
+    )
+    (replayed_fact,) = (m for m in slept.journal.memories if m.about_pilot)
+    assert replayed_fact.came_back_at == NIGHT
+    assert slept.candidate.learnt == ("how to book a room",)

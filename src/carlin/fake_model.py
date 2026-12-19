@@ -32,7 +32,7 @@ MARKED = 0.3  # the fake Carlin keeps a dream only from this salience up
 
 
 class FakeModel(Model):
-    """Knows what it is built with plus its adapters' lessons; a lesson "forget <x>" makes it lose <x>."""
+    """Knows what it is built with plus what its adapters learnt; learning "forget <x>" makes it lose <x>."""
 
     def __init__(self, knowledge: Sequence[str] = ()) -> None:
         self.knowledge = tuple(knowledge)
@@ -46,17 +46,17 @@ class FakeModel(Model):
 
     def train(self, adapters: Adapters, replayed: Sequence[Memory]) -> Adapters:
         learnt = tuple(
-            dict.fromkeys(memory.content for memory in replayed if memory.content not in adapters.lessons)
+            dict.fromkeys(memory.content for memory in replayed if memory.content not in adapters.learnt)
         )
-        return Adapters(version=adapters.version + 1, lessons=(*adapters.lessons, *learnt))
+        return Adapters(version=adapters.version + 1, learnt=(*adapters.learnt, *learnt))
 
     def activate_freely(self, fragments: Sequence[str], temperature: float, view_seconds: float) -> list[str]:
         """Each fragment runs into the next one, as if only the end of the last one were still in view."""
         return [f"{before[-20:]} ... {after}" for before, after in pairwise(fragments)]
 
     def answer(self, adapters: Adapters, prompt: str) -> str:
-        forgotten = {lesson.removeprefix(FORGET) for lesson in adapters.lessons if lesson.startswith(FORGET)}
-        learnt = [lesson for lesson in adapters.lessons if not lesson.startswith(FORGET)]
+        forgotten = {item.removeprefix(FORGET) for item in adapters.learnt if item.startswith(FORGET)}
+        learnt = [item for item in adapters.learnt if not item.startswith(FORGET)]
         known = [item for item in (*self.knowledge, *learnt) if item not in forgotten]
         return "; ".join(known)
 

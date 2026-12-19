@@ -10,4 +10,4 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Adapters:
     version: int = 0
-    lessons: tuple[str, ...] = ()
+    learnt: tuple[str, ...] = ()

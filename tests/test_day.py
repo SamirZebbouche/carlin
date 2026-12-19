@@ -57,3 +57,13 @@ def test_should_date_memories_when_they_enter_the_journal() -> None:
 def test_should_refuse_a_context_that_holds_nothing() -> None:
     with pytest.raises(ValueError, match="context"):
         a_day(capacity=0)
+
+
+def test_should_give_each_exchange_its_own_identifier_and_keep_the_days_exchanges_for_the_mentor() -> None:
+    day = a_day(capacity=2)
+    for heard in ("one", "two", "three"):
+        day.hear(heard)
+    assert [exchange.heard for exchange in day.exchanges] == ["one", "two", "three"]
+    identifiers = [exchange.identifier for exchange in day.exchanges]
+    assert len(set(identifiers)) == 3
+    assert identifiers[0] == f"{day.exchanges[0].at.isoformat()}#1"

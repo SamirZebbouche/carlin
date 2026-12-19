@@ -46,7 +46,7 @@ def sit(candidate: Adapters, judge: FakeJudge | None = None, noise: float = 0.05
 
 
 def forgetting(*items: str) -> Adapters:
-    return Adapters(version=4, lessons=tuple(f"forget {item}" for item in items))
+    return Adapters(version=4, learnt=tuple(f"forget {item}" for item in items))
 
 
 def test_should_score_the_share_of_sound_answers() -> None:
@@ -54,7 +54,7 @@ def test_should_score_the_share_of_sound_answers() -> None:
 
 
 def test_should_pass_a_candidate_that_does_not_regress() -> None:
-    result = sit(Adapters(version=4, lessons=("a new skill",)))
+    result = sit(Adapters(version=4, learnt=("a new skill",)))
     assert isinstance(result, Passed)
     assert result.report.candidate == result.report.in_place
 

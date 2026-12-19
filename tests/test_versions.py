@@ -60,3 +60,17 @@ def test_should_refuse_a_rollback_with_no_adopted_night_behind(versions: Version
     with pytest.raises(NothingToRollBackError):
         versions.roll_back_last_night()
     assert versions.current() == state(0, "day one")
+
+
+def test_should_keep_a_lessons_tie_and_its_mark_of_a_fact_about_the_pilot(versions: Versions) -> None:
+    lesson = Memory(
+        "the pilot has a sister nearby",
+        Label.LESSON,
+        0.5,
+        lived_at=AT,
+        came_back_at=AT,
+        explains="2026-12-16T21:00:00+00:00#3",
+        about_pilot=True,
+    )
+    versions.adopt(State(journal=Journal((lesson,))), Moment.DAY)
+    assert versions.current().journal.memories == (lesson,)

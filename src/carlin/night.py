@@ -2,7 +2,8 @@
 
 A night is several sleep cycles. Faithful replay goes over the journal as it was, the most recent and most
 salient moments first, and comes back to moments a few days old (the dream-lag effect): replayed memories
-gain salience, the others fade, and what was replayed trains candidate sticky notes. Free activation then runs
+gain salience, the others fade, and what was replayed trains candidate sticky notes, except a memory marked
+as a fact about the pilot, which stays in memory only (F18). Free activation then runs
 a few salient fragments end to end at a high temperature, with a short view and another fragment of Carlin's
 own memory slipped in from time to time; nobody judges what it leaves.
 
@@ -59,6 +60,12 @@ def faithful_replay(journal: Journal, now: datetime, settings: SleepSettings) ->
     return [*first, *lagging.most_salient(now, settings.lag_count)]
 
 
+def know_how(replayed: Sequence[Memory]) -> list[Memory]:
+    """What the night may train on: a memory marked as a fact about the pilot is replayed, never trained on
+    (F18)."""
+    return [memory for memory in replayed if not memory.about_pilot]
+
+
 def come_back(journal: Journal, replayed: Sequence[Memory], now: datetime, boost: float) -> Journal:
     """The journal after a replay: replayed memories come back, the others keep fading with time."""
     return Journal(
@@ -101,6 +108,6 @@ def sleep(
     for _ in range(settings.cycles):
         replayed = faithful_replay(journal, now, settings)
         journal = come_back(journal, replayed, now, settings.replay_boost)
-        candidate = model.train(candidate, replayed)
+        candidate = model.train(candidate, know_how(replayed))
         traces.extend(free_activation(journal, dream_journal, model, now, settings, chance))
     return Slept(journal=journal, traces=tuple(traces), candidate=candidate)

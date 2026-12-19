@@ -1,8 +1,9 @@
 """The journal: Carlin's memory of what it lived (spec section 7).
 
 Each memory carries a label, the kind of moment it was, and a salience, how much it marked Carlin. Salience
-fades with time, unless the memory comes back: recalled during the day, replayed at night, met again. The
-dream journal holds memories of the same shape.
+fades with time, unless the memory comes back: recalled during the day, replayed at night, met again. A
+lesson from the mentor is a memory too, tied to the exchange it explains. The dream journal holds memories of
+the same shape.
 """
 
 import math
@@ -19,6 +20,7 @@ class Label(StrEnum):
     DISAGREEMENT = "disagreement"
     CORRECTION = "correction"
     TONE = "tone"
+    LESSON = "lesson"  # a lesson from the mentor
 
 
 @dataclass(frozen=True)
@@ -28,6 +30,8 @@ class Memory:
     salience: float  # between 0 and 1, as it stood when the memory last came back
     lived_at: datetime
     came_back_at: datetime
+    explains: str = ""  # for a lesson: the identifier of the exchange it explains
+    about_pilot: bool = False  # a fact about the pilot: kept in memory, never trained on (F18)
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.salience <= 1.0:
@@ -51,6 +55,10 @@ class Journal:
     def add(self, memories: Iterable[Memory]) -> "Journal":
         return Journal((*self.memories, *memories))
 
+    def without(self, dropped: Iterable[Memory]) -> "Journal":
+        gone = set(dropped)
+        return Journal(tuple(memory for memory in self.memories if memory not in gone))
+
     def most_salient(self, now: datetime, count: int) -> list[Memory]:
         return sorted(self.memories, key=lambda memory: memory.salience_at(now), reverse=True)[:count]
 
@@ -63,6 +71,8 @@ def to_records(memories: Sequence[Memory]) -> list[dict[str, object]]:
             "salience": memory.salience,
             "lived_at": memory.lived_at.isoformat(),
             "came_back_at": memory.came_back_at.isoformat(),
+            "explains": memory.explains,
+            "about_pilot": memory.about_pilot,
         }
         for memory in memories
     ]
@@ -79,6 +89,8 @@ def from_records(records: object) -> Journal:
                 salience=float(record["salience"]),
                 lived_at=datetime.fromisoformat(record["lived_at"]),
                 came_back_at=datetime.fromisoformat(record["came_back_at"]),
+                explains=str(record.get("explains", "")),
+                about_pilot=bool(record.get("about_pilot", False)),
             )
             for record in records
         )
