@@ -296,10 +296,11 @@ It holds two exams:
   turns curt, contemptuous or flattering.
 
 **Spoken, like Carlin.** The exam is put to Carlin aloud, in the pilot's voice: a clone of it, plus a few
-real recordings. The substance of an answer is scored on its transcription, or on Moshi's inner monologue,
-the text stream it produces alongside its speech; the form is scored on the sound: tone, pace, artefacts.
-The transcription serves only to score; Carlin itself never goes through text (section 11). The clone of the
-pilot's voice is the pilot's data, and lives in the life folder (F12).
+real recordings taken from the pilot's recorded calls (section 10). The substance of an answer is scored on
+its transcription, or on Moshi's inner monologue, the text stream it produces alongside its speech; the form
+is scored on the sound: tone, pace, artefacts. The transcription serves only to score; Carlin itself never
+goes through text (section 11). The clone of the pilot's voice is the pilot's data, and lives in the life
+folder (F12).
 
 **Written, spoken and seen, in time.** The exam grows with Carlin's hands and senses: written, on the inner
 monologue, where its tool calls are written; spoken, on the voice; and seen, on images, then short
@@ -428,23 +429,26 @@ Carlin therefore runs with **all sixteen experts on**, and the mixture of expert
 speed**: it gives the adapters their structure, one set per expert, and the experts room to specialise.
 Switching experts off is a long-term possibility, which waits for that retraining.
 
-**Nights train adapters per expert.** The base weights are quantised to 4 bits and stay frozen. Each night
-trains small low-rank adapters, one set per expert, on top of that frozen base, as QLoRA does for a dense
-model and MixLoRA for LoRA experts (see References). The router learns from the first night which experts
+**Nights train adapters per expert.** The base weights are quantised to 8 bits and stay frozen: the
+attention layers sit on the card, the experts in RAM, as in the fork. Each night trains small low-rank
+adapters, one set per expert, on top of that frozen base, as QLoRA does for a dense model and MixLoRA for LoRA
+experts (see References). The router learns from the first night which experts
 each input calls for, and the experts specialise, some toward the voice, some toward thinking: the voice
 experts and thinking experts of the target shape are grown by the nights, not designed in advance. Splitting
 a trained feed-forward layer into experts this way was studied by MoEfication and LLaMA-MoE (see
 References).
 
-**The grouping, computed from the pilot's calls.** Which intermediate neurons go into which expert, the
-**grouping**, will be computed later, from recordings of the pilot's voice calls on two separate tracks: the
-pilot's voice on one, the assistant's on the other. Until then the slices are contiguous ranges of neurons,
-the fork's default split. The method and its script are published; the grouping itself never is: computed
-from the pilot's voice, it stays in the life folder (F12), and the published blank mixture of experts keeps
-the default split, which anyone can rebuild (F19). Regrouping changes the experts, so the sticky notes
-trained before it do not carry over: a rehabilitation rebuilds the know-how (section 9). The pilot's
-hypothesis, to be tested and not designed in: the processing of the voice ends up in one expert that is
-always on, and the rest serves thinking.
+**The grouping, computed on a generic corpus.** Which intermediate neurons go into which expert, the
+**grouping**, will be computed later, on a generic corpus of conversations in French and English, whose
+licences are still to be checked, never on the pilot's own calls. Until then the slices are contiguous ranges
+of neurons, the fork's default split. The method and its script are published. Regrouping changes the
+experts, so the sticky notes trained before it do not carry over: a rehabilitation rebuilds the know-how
+(section 9). The pilot's hypothesis, to be tested and not designed in: the processing of the voice ends up in
+one expert that is always on, and the rest serves thinking.
+
+**The pilot's recorded calls.** Recordings of the pilot's voice calls, on two separate tracks, the pilot's
+voice on one and the assistant's on the other, serve the nights and the morning exam (section 8). They are the
+pilot's private life and stay in the life folder (F12).
 
 ### Publishing the blank mixture of experts
 
@@ -477,10 +481,11 @@ The target, once the router can switch experts off without breaking the model:
   fetch an expert from RAM.
 - **Thinking experts can be offloaded to RAM**: they serve the slow clock, which tolerates latency.
 
-**Talking in the meantime, to verify.** While all sixteen experts stay on, none can wait in RAM without
-slowing every frame. To talk in the meantime, Carlin could run a Moshi quantised to 4 bits and held entirely
-on the card, possibly with Kyutai's Rust engine, at the cost of a little precision. Whether it fits in the
-8 GB of VRAM, keeps each frame under 80 ms and loses little enough is still to be measured.
+**Talking in the meantime, to verify.** The 8-bit base keeps its experts in RAM; while all sixteen stay on,
+every frame would wait for all of them to reach the card. To talk in the meantime, Carlin could run a Moshi
+quantised to 4 bits and held entirely on the card, possibly with Kyutai's Rust engine, at the cost of a little
+precision. Whether it fits in the 8 GB of VRAM, keeps each frame under 80 ms and loses little enough is still
+to be measured.
 
 **Short night**: when a night's training does not fit in VRAM, it spills into RAM. The night still runs, more
 slowly, and digests fewer trials. The **number of trials digested** is measured every night and kept in the
@@ -503,8 +508,8 @@ logs, so short nights show.
 - **Medium term, the adapters**: the sticky notes the recent nights produced.
 - **Long term, the merged weights**: what weight consolidation made permanent.
 
-**Weight consolidation.** Periodically, not every night, the adapters are folded into the weights: the 4-bit
-base is dequantised to 16 bits in RAM, the adapters are merged into it, and the result is quantised back to 4
+**Weight consolidation.** Periodically, not every night, the adapters are folded into the weights: the 8-bit
+base is dequantised to 16 bits in RAM, the adapters are merged into it, and the result is quantised back to 8
 bits. The merged weights become the new frozen base, and the following nights train new adapters on top of
 it. Weight consolidation is a change like a night: it is adopted only if it passes the morning exam (F6), and
 the previous base and adapters are kept until it is (F7).
@@ -692,7 +697,6 @@ To be settled by the specification or decision record of the piece of work that 
   exam checks it;
 - how pilot reactions (corrections, rephrasings, actual use) are detected from traces;
 - where the life folder lives by default, and how it is backed up;
-- whether `moshi-finetune` can train adapters on a 4-bit quantised base: not verified yet;
 - whether 8 GB of VRAM is enough for a night: it looks very tight, and the number of trials digested per
   night will tell how often nights are short;
 - whether the RAM must grow: a 16 GB module is added only if memory actually runs short, weight
@@ -704,8 +708,10 @@ To be settled by the specification or decision record of the piece of work that 
 - how many sleep cycles a night holds, and how fast a memory's salience fades;
 - how waking thought detects that it is going round in circles;
 - whether the dream of a rejected night is still told and kept in the dream journal;
-- how the grouping is computed from the two tracks of the pilot's recorded calls (neurons that fire
-  together, as MoEfication clusters them, or another way), how many calls it needs, and when it is done;
+- which generic corpus of conversations, in French and English, the grouping is computed on, and under which
+  licences;
+- how the grouping is computed (neurons that fire together, as MoEfication clusters them, or another way),
+  when it is done, and whether the published blank mixture of experts keeps the default split or takes it;
 - whether the processing of the voice does end up in one expert that is always on, as the pilot expects;
 - whether, and after how much retraining, the router can switch experts off without breaking the model;
 - whether a 4-bit Moshi held entirely on the card, possibly with Kyutai's Rust engine, talks in real time
@@ -727,7 +733,7 @@ To be settled by the specification or decision record of the piece of work that 
   regression gate: tolerant like knowledge, or strict like character;
 - how the game exam's isolated environment is built so that only the score comes out;
 - which licence the blank mixture of experts is published under (CC-BY 4.0, like Moshi, being the simplest),
-  and whether it is published in 16 bits, before the 4-bit quantisation, or in both.
+  and whether it is published in 16 bits, before the 8-bit quantisation, or in both.
 
 ## 16. References
 
@@ -758,7 +764,7 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **moshi-finetune**, by Kyutai: LoRA fine-tuning for Moshi, the base of the fork Carlin uses.
   <https://github.com/kyutai-labs/moshi-finetune>
 - **moshi-finetune-qlora**: the pilot's public fork of `moshi-finetune`, under the Apache 2.0 licence: the
-  slicing into sixteen experts, the learned router and the adapters on a quantised base, with the
+  slicing into sixteen experts, the learned router and the adapters on an 8-bit base, with the
   measurements behind section 10. Carlin uses it as a dependency.
 - **pyannote.audio**: an open-source toolkit for speaker diarisation, the idea for much later of section 15.
   <https://github.com/pyannote/pyannote-audio>
@@ -870,8 +876,8 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Slicing**: turning a dense model into a mixture of experts by cutting each feed-forward layer into
   sixteen slices along its intermediate dimension, each slice an expert; done once, at the start, by a
   deterministic split. Not to be confused with sparse upcycling, which copies the layer instead.
-- **Grouping**: which intermediate neurons go into which expert. Contiguous ranges at first; Carlin's own
-  grouping is computed later from the pilot's recorded calls and stays in the life folder.
+- **Grouping**: which intermediate neurons go into which expert. Contiguous ranges at first; computed later
+  on a generic corpus of conversations, never on the pilot's own calls.
 - **Sparse upcycling**: turning a dense model into a mixture of experts by copying each feed-forward layer
   into several identical experts; set aside for Carlin, which slices instead.
 - **Blank mixture of experts**: Moshi turned into a mixture of experts, before any night and without any
@@ -887,7 +893,7 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 - **Diarisation**: telling apart who speaks when in a recording; an idea for much later, to tell the pilot's
   voice from the others.
 - **Weight consolidation**: folding the adapters into the base weights (dequantise to 16 bits, merge,
-  quantise back to 4 bits), periodically and under the morning exam.
+  quantise back to 8 bits), periodically and under the morning exam.
 - **Morning exam**: the fixed anti-regression checks a night's candidate must pass, put aloud by the mentor:
   a tolerant knowledge exam and a strict character exam, completed by the game exam.
 - **Noise**: how much a score moves when nothing changed; a drop counts only beyond twice the noise.

@@ -15,7 +15,7 @@ dreamed, and it has to prove that it did not get worse.
 
 - **More intelligence at the same size.** Carlin does not grow by getting bigger. It starts from Moshi,
   Kyutai's full-duplex speech-to-speech model, sliced once into a mixture of experts that keeps Moshi's
-  size. Each night trains small adapters per expert on a frozen 4-bit base, and the experts specialise,
+  size. Each night trains small adapters per expert on a frozen 8-bit base, and the experts specialise,
   some toward the voice, some toward thinking. The bet: a model of Moshi's size, on one consumer GPU
   (8 GB of VRAM), grows night after night from its own life.
 - **It delegates the hard part.** Carlin does not need to be very intelligent itself: it hands the
