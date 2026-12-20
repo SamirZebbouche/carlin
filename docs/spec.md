@@ -25,6 +25,9 @@ on, and gets better at serving the pilot over time.
 - **Local first.** Inference, memory and training run on the pilot's machine. Nothing about the pilot
   leaves it unless the pilot asks for it. The pilot asks **per destination**: an agreement given once for
   one outside model or service, which the pilot can revoke at any time; without it, nothing goes there.
+- **French first.** The pilot speaks French with Carlin, so Carlin's data are French first: the recordings,
+  the games, the exams, the audio test sentences included, and the corpus the experts are grouped on.
+  English comes only as a complement. The repository itself stays in English, code and documentation.
 
 ## 2. Values
 
@@ -473,12 +476,12 @@ a trained feed-forward layer into experts this way was studied by MoEfication an
 References).
 
 **The grouping, computed on a generic corpus.** Which intermediate neurons go into which expert, the
-**grouping**, will be computed later, on a generic corpus of conversations in French and English, whose
-licences are still to be checked, never on the pilot's own calls. Until then the slices are contiguous ranges
-of neurons, the fork's default split. The method and its script are published. Regrouping changes the
-experts, so the sticky notes trained before it do not carry over: a rehabilitation rebuilds the know-how
-(section 9). The pilot's hypothesis, to be tested and not designed in: the processing of the voice ends up in
-one expert that is always on, and the rest serves thinking.
+**grouping**, will be computed later, on a generic corpus of conversations, French first with English as a
+complement (section 1), whose licences are still to be checked, never on the pilot's own calls. Until then
+the slices are contiguous ranges of neurons, the fork's default split. The method and its script are
+published. Regrouping changes the experts, so the sticky notes trained before it do not carry over: a
+rehabilitation rebuilds the know-how (section 9). The pilot's hypothesis, to be tested and not designed in:
+the processing of the voice ends up in one expert that is always on, and the rest serves thinking.
 
 **The pilot's recorded calls.** Recordings of the pilot's voice calls, on two separate tracks, the pilot's
 voice on one and the assistant's on the other, serve the nights and the morning exam (section 8). They are the
@@ -742,8 +745,11 @@ To be settled by the specification or decision record of the piece of work that 
 - how many sleep cycles a night holds, and how fast a memory's salience fades;
 - how waking thought detects that it is going round in circles;
 - whether the dream of a rejected night is still told and kept in the dream journal;
-- which generic corpus of conversations, in French and English, the grouping is computed on, and under which
-  licences;
+- which generic corpus of conversations, French first with English as a complement, the grouping is
+  computed on, and under which licences;
+- how Carlin gets to French first from Moshi, whose published weights are declared for English and whose
+  pre-training audio is mostly English speech: how much French it understands and speaks at first, and what
+  French data the nights need;
 - how the grouping is computed (neurons that fire together, as MoEfication clusters them, or another way),
   when it is done, and whether the published blank mixture of experts keeps the default split or takes it;
 - whether the processing of the voice does end up in one expert that is always on, as the pilot expects;
@@ -852,6 +858,8 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
 ## 17. Glossary
 
 - **Pilot**: the one person Carlin serves.
+- **French first**: Carlin's data (recordings, games, exams, the corpus of the grouping) are French first,
+  English only a complement; the repository stays in English.
 - **Life goal**: "serve the pilot, and grow in order to serve the pilot better".
 - **Drives**: the three tendencies, fixed at the start, that Carlin weighs its choices with: long-term
   survival (the long term in general and the pilot's, never Carlin's survival at any cost), coherence, facts.
