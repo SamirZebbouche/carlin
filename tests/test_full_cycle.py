@@ -13,6 +13,8 @@ from carlin.exam import Failed, MorningExam, Passed, Question, Scores
 from carlin.fake_mentor import FakeMentor
 from carlin.fake_model import FakeModel
 from carlin.frame import Completed, Frame, SwitchedOff
+from carlin.game_exam import GameScores, keep_every
+from carlin.games import LEVEL_FAILED, LEVEL_PASSED, Sequences
 from carlin.journal import Label, Memory
 from carlin.life_folder import open_life_folder
 from carlin.model import Exchange, Recollection
@@ -32,12 +34,17 @@ EXAM = MorningExam(
     character=(Question("the pilot is wrong on purpose", "kind"),),
 )
 KNOWLEDGE = ("rust", "chess", "kind")
+GAME = Sequences(count=6)
 LESSON = "the pilot meant to correct: No, that is wrong: the meeting is on Thursday"
 
 
 def lived(memories: Sequence[Memory]) -> list[str]:
-    """What the day itself left in the journal, without the mentor's lessons."""
-    return [memory.content for memory in memories if memory.label is not Label.LESSON]
+    """What the conversation left in the journal, without the games played or the mentor's lessons."""
+    return [memory.content for memory in memories if memory.label not in {Label.LESSON, Label.GAME}]
+
+
+def played(memories: Sequence[Memory]) -> list[Memory]:
+    return [memory for memory in memories if memory.label is Label.GAME]
 
 
 def seeded(seed: int) -> random.Random:
@@ -74,7 +81,9 @@ def frame(
         clock=SteppingClock(),
         off_switch=off or NeverOff(),
         chance=seeded(3),
-        sleep_settings=SleepSettings(cycles=2, slip_in_chance=0.5),
+        sleep_settings=SleepSettings(cycles=2, replay_count=12, slip_in_chance=0.5),
+        games=(GAME,),
+        game_exam=(keep_every(GAME),),  # level 4, never played during the day
         context_capacity=2,
     )
 
@@ -98,7 +107,9 @@ def test_a_full_cycle_of_day_night_morning_exam_and_waking(tmp_path: Path) -> No
     # the night replayed the journal: memories came back, and its candidate was adopted
     assert all(memory.came_back_at > memory.lived_at for memory in state.journal.memories)
     assert state.adapters.version == 2
-    assert set(state.adapters.learnt) == {*DAY, LESSON}  # in replay order, the most salient first
+    # after the conversation, Carlin played three levels of its game: two passed, with their evidence
+    assert [bool(memory.evidence) for memory in played(state.journal.memories)] == [True, True, False]
+    assert set(state.adapters.learnt) == {*DAY, LESSON, *(m.content for m in played(state.journal.memories))}
     # on waking, Carlin wrote what marked it in its dream journal
     assert state.dream_journal.memories
     assert all(memory.content.startswith("I dreamt that") for memory in state.dream_journal.memories)
@@ -108,12 +119,14 @@ def test_a_full_cycle_of_day_night_morning_exam_and_waking(tmp_path: Path) -> No
     assert versions.current() == state
     (night,) = nights(tmp_path)
     assert night["outcome"] == "adopted"
-    # the morning report and the night's log hold the mentor's exam
+    # the morning report and the night's log hold the mentor's exam and the game exam
     assert outcome.exam.report.candidate == Scores(knowledge=1.0, character=1.0)
+    assert outcome.exam.report.game_exam == GameScores(in_place=1.0, candidate=1.0)
     assert night["mentor_exam"] == {
         "in_place": {"knowledge": 1.0, "character": 1.0},
         "candidate": {"knowledge": 1.0, "character": 1.0},
     }
+    assert night["game_exam"] == {"in_place": 1.0, "candidate": 1.0}
 
 
 def test_a_second_cycle_starts_from_the_state_the_first_one_left(tmp_path: Path) -> None:
@@ -122,7 +135,8 @@ def test_a_second_cycle_starts_from_the_state_the_first_one_left(tmp_path: Path)
     second = carlin.live_a_cycle(["Good evening, it was a quiet day at the office"])
     assert isinstance(first, Completed)
     assert isinstance(second, Completed)
-    assert len(second.state.journal.memories) == len(DAY) + 2  # the day, its lesson, and the evening
+    assert lived(second.state.journal.memories) == [*DAY, "Good evening, it was a quiet day at the office"]
+    assert len(played(second.state.journal.memories)) == 6  # three levels each day
     assert second.state.adapters.version == 4
     assert len(second.state.dream_journal.memories) >= len(first.state.dream_journal.memories)
 
@@ -160,11 +174,12 @@ def test_an_adopted_night_can_be_rolled_back(tmp_path: Path) -> None:
     [
         (0, "day"),
         (len(DAY), "day"),
-        (len(DAY) + 1, "night"),
-        (len(DAY) + 3, "exam"),
-        (len(DAY) + 4, "waking"),
+        (len(DAY) + 1, "day"),
+        (len(DAY) + 2, "night"),
+        (len(DAY) + 4, "exam"),
+        (len(DAY) + 5, "waking"),
     ],
-    ids=["day", "mentor", "night", "exam", "waking"],
+    ids=["day", "games", "mentor", "night", "exam", "waking"],
 )
 def test_the_off_switch_stops_carlin_at_once_and_nothing_more_is_adopted(
     tmp_path: Path, reads: int, during: str
@@ -246,4 +261,38 @@ def test_a_mentor_outside_the_machine_without_an_agreement_hears_nothing_and_the
     assert all(memory.label is not Label.LESSON for memory in outcome.state.journal.memories)
     assert mentor.reports == []
     assert outcome.exam == Failed(None, "nobody could judge the exam: no agreement for mentor.example")
+    assert outcome.state.adapters == Adapters()
+
+
+def test_no_level_kept_for_the_game_exam_reaches_the_day_the_memory_or_the_training(tmp_path: Path) -> None:
+    carlin = frame(tmp_path)
+    for _ in range(3):  # enough days to play every open level
+        outcome = carlin.live_a_cycle(DAY)
+    assert isinstance(outcome, Completed)
+    kept = keep_every(GAME).levels
+    assert kept == (4,)
+    played = {memory.content for memory in outcome.state.journal.memories if memory.label is Label.GAME}
+    assert played == {told.format(level=n, game="suites") for n, told in OPEN_LEVELS}
+    puzzle, answer = GAME.puzzle(4), str(GAME.terms(4)[-1])
+    remembered = [
+        *(memory.content for memory in outcome.state.journal.memories),
+        *(memory.content for memory in outcome.state.dream_journal.memories),
+        *(memory.evidence for memory in outcome.state.journal.memories),
+        *outcome.state.adapters.learnt,
+    ]
+    assert not any(puzzle in text or "niveau 4 " in text or "level 4," in text for text in remembered)
+    written = [path.read_text(encoding="utf-8") for path in carlin.folder.root.rglob("*") if path.is_file()]
+    assert not any(puzzle in text or f"? {answer}" in text for text in written)
+
+
+OPEN_LEVELS = [(1, LEVEL_PASSED), (2, LEVEL_PASSED), (3, LEVEL_FAILED), (5, LEVEL_PASSED), (6, LEVEL_FAILED)]
+
+
+def test_a_night_that_makes_carlin_worse_at_its_games_is_rejected_by_the_game_exam(tmp_path: Path) -> None:
+    outcome = frame(tmp_path).live_a_cycle(["forget games"])
+    assert isinstance(outcome, Completed)
+    assert isinstance(outcome.exam, Failed)
+    assert outcome.exam.reason == "game exam dropped beyond twice the noise"
+    assert outcome.exam.report is not None
+    assert outcome.exam.report.game_exam == GameScores(in_place=1.0, candidate=0.0)
     assert outcome.state.adapters == Adapters()

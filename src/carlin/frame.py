@@ -1,7 +1,8 @@
 """The frame: the code around Carlin that enforces its guarantees (spec glossary).
 
-It runs one cycle of Carlin's life in the order of the specification: the day, ended by the mentor reading
-its exchanges, the night's sleep cycles, the morning exam on the candidate, the regression gate, then waking.
+It runs one cycle of Carlin's life in the order of the specification: the day, its conversation then the
+games Carlin feels like playing, ended by the mentor reading its exchanges; the night's sleep cycles; the
+morning exam on the candidate; the regression gate; then waking.
 It holds the off switch and looks at it before every step: once off, it stops at once and adopts nothing more;
 the state in place stays. It alone holds the mentor too: the model and the day never reach either.
 """
@@ -14,6 +15,8 @@ from carlin.agreements import Agreements
 from carlin.clock import Clock
 from carlin.day import Day
 from carlin.exam import ExamResult, ExamSettings, MorningExam, sit_morning_exam
+from carlin.game_exam import GameExam, kept_by_game
+from carlin.games import Game, GameSettings, InProcessSandbox, Sandbox, play_games
 from carlin.life_folder import LifeFolder
 from carlin.mentor import Mentor, hear_the_mentor
 from carlin.model import Model
@@ -47,6 +50,10 @@ class Frame:
     clock: Clock
     off_switch: OffSwitch
     chance: random.Random
+    games: tuple[Game, ...] = ()
+    game_exam: GameExam = ()  # the levels kept back from the games, which the day never offers
+    sandbox: Sandbox = field(default_factory=InProcessSandbox)
+    game_settings: GameSettings = field(default_factory=GameSettings)
     sleep_settings: SleepSettings = field(default_factory=SleepSettings)
     exam_settings: ExamSettings = field(default_factory=ExamSettings)
     context_capacity: int = 8
@@ -65,8 +72,20 @@ class Frame:
         day.compact()
         if self.off_switch.is_off():
             return SwitchedOff("day")
+        journal = play_games(
+            self.games,
+            self.sandbox,
+            self.model,
+            in_place.adapters,
+            day.journal,
+            self.clock.now(),
+            self.game_settings,
+            kept_by_game(self.game_exam),
+        )
+        if self.off_switch.is_off():
+            return SwitchedOff("day")
         journal = hear_the_mentor(
-            self.mentor, Agreements(self.folder), day.exchanges, day.journal, self.clock.now(), self.folder
+            self.mentor, Agreements(self.folder), day.exchanges, journal, self.clock.now(), self.folder
         )
         lived = replace(in_place, journal=journal)
         self.versions.adopt(lived, Moment.DAY)
@@ -92,6 +111,8 @@ class Frame:
             slept.journal,
             self.mentor,
             Agreements(self.folder),
+            self.game_exam,
+            self.sandbox,
             self.exam_settings,
             self.chance,
         )

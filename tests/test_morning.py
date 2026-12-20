@@ -1,9 +1,11 @@
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 from carlin.adapters import Adapters
 from carlin.exam import ExamReport, Failed, Passed, Scores
+from carlin.game_exam import GameScores
 from carlin.journal import Journal, Label, Memory
 from carlin.life_folder import LifeFolder, open_life_folder
 from carlin.morning import close_night
@@ -82,3 +84,11 @@ def test_a_night_nobody_could_judge_is_rejected_and_logged_without_scores(tmp_pa
     (record,) = logged(folder)
     assert record["reason"] == reason
     assert record["mentor_exam"] is None
+
+
+def test_the_nights_log_holds_the_game_exam_score(tmp_path: Path) -> None:
+    folder, versions = life(tmp_path)
+    report = replace(REPORT, game_exam=GameScores(in_place=0.75, candidate=0.5))
+    close_night(folder, versions, SLEPT, Failed(report, "game exam dropped beyond twice the noise"), MORNING)
+    (record,) = logged(folder)
+    assert record["game_exam"] == {"in_place": 0.75, "candidate": 0.5}
