@@ -47,6 +47,8 @@ To be settled by the specification or decision record of the piece of work that 
 - how fast the salience of a lesson fades;
 - how the local judges are trained on the lessons, when, and how a drift of theirs is caught before it
   steers a night;
+- which French text-to-speech model reads the corrected answers, under which licence, with which voice, and
+  whether it gives each word's timing itself;
 - which test stands behind each trial a local judge rewards, for trials whose outcome no existing test
   checks;
 - which tasks Carlin delegates, to which sessions, and what it may send them;

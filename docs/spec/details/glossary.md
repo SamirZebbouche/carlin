@@ -62,6 +62,9 @@ Section 17 of the [specification](../../spec.md).
   there is one set per expert.
 - **Sticky note**: the image used for a night's adapters: a note stuck on the weights, which weight
   consolidation may later fold into them.
+- **Audio target**: the corrected answer read aloud by a French text-to-speech model, always with the same
+  voice, each word timed to align the inner monologue; what a night trains the voice on, in addition to the
+  text target.
 - **Trial**: one attempt during a night's reinforcement; a night is many trials, not a single pass.
 - **Logs**: the frame's records of nights, exams and measurements; not Carlin's memory.
 - **Slicing**: turning a dense model into a mixture of experts by cutting each feed-forward layer into

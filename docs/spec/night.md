@@ -37,6 +37,13 @@ and only as know-how, never as a fact about the pilot (F18); otherwise it stays 
 hypothesis. From time to time the sticky notes are folded into the
 weights (weight consolidation, section 10).
 
+**The voice learns too.** To make the voice evolve, the corrected answer, once its correction is confirmed
+(section 4), is read aloud by a French text-to-speech model, always with the same voice, with the timing of
+each word, which aligns the inner text, Moshi's inner monologue, with the sound. This reading is an **audio
+target**, in addition to the text target. The text-to-speech model runs on the pilot's machine, so the night
+stays sealed (F17). It only makes training material: Carlin itself still hears and speaks with one
+speech-to-speech model (section 11).
+
 **Local judges.** During the night, small language models trained on the mentor's lessons serve as
 **local judges** for the adapters' training: they score the trials, so the night needs no outside model
 and stays sealed (F17). They are trained before the night and frozen during it, they sit in the frame, out
