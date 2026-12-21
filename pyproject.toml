@@ -12,9 +12,18 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+recorder = [
+    "numpy>=2.5.5",
+    "soundcard>=0.4.6 ; sys_platform == 'win32'",
+    "sounddevice>=0.5.6 ; sys_platform == 'win32'",
+    "soxr>=1.2.0",
+]
 
 [tool.uv]
 package = false
+# The call recorder's group is installed by default, so its tests run everywhere; its Windows-only audio
+# libraries are skipped elsewhere by their marker.
+default-groups = ["dev", "recorder"]
 
 [tool.ruff]
 line-length = 110
@@ -33,6 +42,11 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "PT", "RUF"]
 strict = true
 files = ["src", "tools", "tests", ".githooks/guardrails.py"]
 mypy_path = "src:tools:.githooks"
+
+[[tool.mypy.overrides]]
+# Untyped audio libraries of the call recorder; soundcard and sounddevice are only installed on Windows.
+module = ["soundcard", "sounddevice", "soxr"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

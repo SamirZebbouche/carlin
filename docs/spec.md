@@ -965,4 +965,6 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   as a sign worth studying, never as proof (section 12).
 - **Life folder**: the folder holding Carlin's weights, adapters, memory and logs; never in the
   repository.
+- **Call recording**: a voice call of the pilot with an assistant, recorded as two separate, synchronised
+  tracks at 24 kHz, the pilot's microphone and the PC's output; a real trace, kept in the life folder.
 - **Fast clock / slow clock**: the real-time voice loop and the background thinking loop.
