@@ -90,27 +90,27 @@ LoRA adapters on a 4-bit base model and promotes them only through a regression 
 Worth taking:
 
 - **The fail-closed rules of the gate** (an equal score is not progress, too few items means no decision,
-  disabled means never promote, one change per night) for the regression gate, F6 in
-  [the night](spec.md#8-the-night).
+  disabled means never promote, one change per night) for the regression gate, F6 in [the
+  night](spec/night.md).
 - **The hash-fixed held-out split** for the morning exam, so exam material never leaks into training.
-- **The snapshot guard with checksums** before any weight change, for F7 in [the night](spec.md#8-the-night)
-  and for weight consolidation in [three horizons of learning](spec.md#three-horizons-of-learning).
-- **The journaled night with a crash policy per step**, so that a power cut, which the
-  [off switch](spec.md#9-identity-and-evolution) treats as a longer night, never leaves half-written state.
+- **The snapshot guard with checksums** before any weight change, for F7 in [the night](spec/night.md) and for
+  weight consolidation in [three horizons of
+  learning](spec/details/mixture-of-experts.md#weight-consolidation).
+- **The journaled night with a crash policy per step**, so that a power cut, which the [off
+  switch](spec.md#identity-and-evolution) treats as a longer night, never leaves half-written state.
 - **The scheduler as a pure, testable function** with vetoes, for when a night starts; in Carlin the
-  [frame](spec.md#9-identity-and-evolution) owns that decision (F15).
-- **The GPU lease** between day and night, adapted to
-  [where the experts live](spec.md#where-the-experts-live): the voice experts stay pinned, so the lease
-  would cover training memory, not the voice.
+  [frame](spec.md#identity-and-evolution) owns that decision (F15).
+- **The GPU lease** between day and night, adapted to [where the experts
+  live](spec/details/mixture-of-experts.md#where-the-experts-live): the voice experts stay pinned, so the
+  lease would cover training memory, not the voice.
 - **Self-tuning limited to performance settings**, never thresholds: the same line as F11 and F15.
 
 Worth setting aside:
 
-- **Rating commands**: Carlin has none (F4,
-  [learning from the pilot](spec.md#4-learning-from-the-pilot-without-ratings)).
-- **"The correction is the answer"**: Carlin rewards results, and the pilot can be wrong
-  ([against flattery](spec.md#5-against-flattery), F5). A correction is a trace, strong evidence of what
-  the pilot wanted, not proof that it was right.
+- **Rating commands**: Carlin has none (F4, [learning from the pilot](spec/learning-from-the-pilot.md)).
+- **"The correction is the answer"**: Carlin rewards results, and the pilot can be wrong ([against
+  flattery](spec/against-flattery.md), F5). A correction is a trace, strong evidence of what the pilot wanted,
+  not proof that it was right.
 - **Reusing past corrections as the retention suite** without a way to retire a wrong one.
 - **Identity as a system prompt**: Carlin's identity lives in its memories (F9).
 
@@ -183,38 +183,39 @@ QLoRA adapter, promoted only through a statistical gate.
 
 Worth taking:
 
-- **Wake on any word from the pilot, with bounded resumes** and explicit preconditions, for F8 in
-  [the night](spec.md#8-the-night).
-- **Boot recovery with a persisted marker** of what the night stopped, for F7 and the
-  [off switch](spec.md#9-identity-and-evolution).
+- **Wake on any word from the pilot, with bounded resumes** and explicit preconditions, for F8 in [the
+  night](spec/night.md).
+- **Boot recovery with a persisted marker** of what the night stopped, for F7 and the [off
+  switch](spec.md#identity-and-evolution).
 - **The trainer offline, with the base and the exam mounted read-only**, as one concrete way to make the
-  [frame](spec.md#9-identity-and-evolution) hold (F11, F15).
+  [frame](spec.md#identity-and-evolution) hold (F11, F15).
 - **A noise-aware gate**: paired bootstrap, reject on any regression beyond the noise or a fixed margin,
   promote only on a real gain, fail closed. This is a candidate answer to "what counts as a regression in
-  numbers" in [open questions](spec.md#15-open-questions).
+  numbers" in [open questions](spec/details/open-questions.md#15-open-questions).
 - **Moments as implicit signals**: edited drafts, rejected actions and recovered errors fit the signals of
-  [learning from the pilot](spec.md#4-learning-from-the-pilot-without-ratings) well.
+  [learning from the pilot](spec/learning-from-the-pilot.md) well.
 - **Exact prompt manifests** behind every lesson, so each lesson points to its trace
   ([the golden rule](spec.md#3-the-golden-rule-what-counts-as-evidence)).
 - **Trust levels in memory**: what arrives without the pilot (mail, web pages) is never taken as the
   pilot's own wishes.
-- **A memory watchdog** for training, useful when a [short night](spec.md#where-the-experts-live) spills into
+- **A memory watchdog** for training, useful when a [short night](spec/details/night-training.md) spills into
   RAM.
 
 Worth setting aside:
 
-- **Personalization metrics alone as the reason to promote**: Carlin's morning exam also needs the traps
-  where the pilot is deliberately wrong ([against flattery](spec.md#5-against-flattery), F5).
+- **Personalization metrics alone as the reason to promote**: Carlin's morning exam also needs the traps where
+  the pilot is deliberately wrong ([against flattery](spec/against-flattery.md), F5).
 - **The general-purpose engine**: it serves a text model through llama.cpp, which Carlin rejected for Moshi
-  ([runtime engine](spec.md#runtime-engine)).
-- **Training only shared layers and freezing the routed experts**: Carlin's specialisation relies on
-  adapters per expert ([from Moshi to a mixture of experts](spec.md#from-moshi-to-a-mixture-of-experts)).
+  ([runtime engine](spec/details/mixture-of-experts.md#runtime-engine)).
+- **Training only shared layers and freezing the routed experts**: Carlin's specialisation relies on adapters
+  per expert ([from Moshi to a mixture of
+  experts](spec/details/mixture-of-experts.md#from-moshi-to-a-mixture-of-experts)).
 - **The size of the system**: Carlin's first step should stay small enough for one person to read.
 
 ## What neither project does
 
 - **No test where the user is wrong**: both reward agreeing with the user in some form. Carlin's morning-exam
-  traps ([against flattery](spec.md#5-against-flattery)) have no precedent here and must be designed from
+  traps ([against flattery](spec/against-flattery.md)) have no precedent here and must be designed from
   scratch.
 - **No values beyond a prompt**: neither has fixed values, drives or an open way to change them
   ([values](spec.md#2-values)).
@@ -236,8 +237,7 @@ For the pilot to settle in the specification, if and when the work needs them:
 5. On which operating system does Carlin run first, given that both projects assume Linux for their
    sandboxing and services?
 
-The pilot has settled all five; the answers are in the specification: [the morning
-exam](spec.md#the-morning-exam) for the first and third, [facts about the
-pilot](spec.md#facts-about-the-pilot) for the second, [how much a correction
-counts](spec.md#4-learning-from-the-pilot-without-ratings) for the fourth, and [first
-step](spec.md#11-first-step) for the fifth.
+The pilot has settled all five; the answers are in the specification: [the morning exam](spec/morning-exam.md)
+for the first and third, [facts about the pilot](spec.md#facts-about-the-pilot) for the second, [how much a
+correction counts](spec/learning-from-the-pilot.md) for the fourth, and [first
+step](spec/details/first-step.md) for the fifth.

@@ -104,7 +104,7 @@ local hooks are described in [development](docs/development.md).
 ## Read further
 
 - [Specification](docs/spec.md): what Carlin is and the rules it must never break, the reference for every
-  design note, test and line of code.
+  design note, test and line of code. It opens with a map of its files, one per subject.
 - [Development](docs/development.md): layout, checks, private data and guarded paths.
 - [Prior art](docs/prior-art.md): what two other local AIs that learn at night suggest for Carlin.
 
