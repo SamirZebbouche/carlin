@@ -1,0 +1,13 @@
+# The night's training in practice
+
+Sections 8 and 10 of the [specification](../../spec.md).
+
+**Many trials.** A night's reinforcement is many trials, not a single pass. How many trials the RTX 2080
+digests in a night is the first real test of this design; it is measured every night and kept in the logs.
+If it is not enough, the options are: reinforce mostly on text, rent a GPU one night a week, or add a second
+card. Renting a GPU would send Carlin's life outside the pilot's machine, so it waits for the pilot's
+explicit decision (section 1).
+
+**Short night**: when a night's training does not fit in VRAM, it spills into RAM. The night still runs, more
+slowly, and digests fewer trials. The **number of trials digested** is measured every night and kept in the
+logs, so short nights show.

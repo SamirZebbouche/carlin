@@ -5,6 +5,11 @@
 Carlin's code lives in `src/carlin/`, its tests in `tests/`, the repository's own tooling in `tools/` and
 `.githooks/`.
 
+The specification is layered by stability: [spec.md](spec.md), the entry file, almost never changes; `spec/`
+holds one file per main subject, and `spec/details/` the technical detail that changes often. The entry file
+maps them all, in a diagram and a table: `tests/test_spec_map.py` fails when a specification file is missing
+from the map, or when the map links to a file that is not there.
+
 ## The skeleton
 
 Carlin runs on a fake model for now, without PyTorch or a GPU: the model and the mentor are ports
