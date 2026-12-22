@@ -27,8 +27,10 @@ licence. What a reading of Gustav and opentruffle suggests for Carlin is in [pri
   engine (section 10). <https://github.com/kyutai-labs/moshi>, weights at
   <https://huggingface.co/kyutai/moshiko-pytorch-bf16>
 - **Kyutai's text-to-speech voices**: the collection of voices for Kyutai's text-to-speech models, each set
-  under its own licence, among which Carlin's voice may be chosen (section 8).
+  under its own licence, among which Carlin's voice is chosen (section 8).
   <https://huggingface.co/kyutai/tts-voices>
+- **CML-TTS**: the speech dataset Carlin's voice comes from, speaker 12080 of its French part, licensed
+  CC BY 4.0, which requires crediting it (section 8). <https://openslr.org/146/>
 - **moshi-finetune**, by Kyutai: LoRA fine-tuning for Moshi, the base of the fork Carlin uses.
   <https://github.com/kyutai-labs/moshi-finetune>
 - **moshi-finetune-qlora**: the pilot's public fork of `moshi-finetune`, under the Apache 2.0 licence: the

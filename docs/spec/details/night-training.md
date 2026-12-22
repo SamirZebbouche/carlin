@@ -16,3 +16,7 @@ logs, so short nights show.
 CC BY. In Kyutai's collection of text-to-speech voices (see References), that leaves out the voices taken from
 Expresso and EARS, both non-commercial. Moshi's own two voices, Moshiko and Moshika, are not in that
 collection, so neither can be Carlin's voice as it is: hence the retraining before the first night (section 8).
+
+**The voice chosen.** The pilot chose speaker 12080 of the French part of CML-TTS, in Kyutai's collection:
+`cml-tts/fr/12080_11650_000047-0001_enhanced.wav`. It is under CC BY 4.0, so CML-TTS is credited wherever
+Carlin's voice is described or shared (see References).

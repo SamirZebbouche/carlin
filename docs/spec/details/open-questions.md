@@ -47,8 +47,8 @@ To be settled by the specification or decision record of the piece of work that 
 - how fast the salience of a lesson fades;
 - how the local judges are trained on the lessons, when, and how a drift of theirs is caught before it
   steers a night;
-- which French text-to-speech model reads the corrected answers, under which licence, which of its voices
-  becomes Carlin's, and whether it gives each word's timing itself;
+- which French text-to-speech model reads the corrected answers, under which licence, and
+  whether it gives each word's timing itself;
 - how Moshi is retrained on Carlin's voice before the first night: on which data, on which hardware, before or
   after the slicing, which check says that the two voices match, and whether a change of model runs it again;
 - how the morning exam catches a voice that copies the flat tone of the readings;
