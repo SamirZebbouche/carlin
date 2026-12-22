@@ -10,8 +10,8 @@ pilot, never by Carlin and never by an agent working on Carlin.
 ## Map of the specification
 
 The specification is layered by stability: this file almost never changes, each main subject has its own file
-in `spec/`, and the technical detail that changes often is in `spec/details/`. A lower file never contradicts
-a higher one. "This document", in any of them, means the whole specification.
+in `spec/`, and the technical detail that changes often is in `spec/details/`. "This document",
+in any of them, means the whole specification.
 
 ```mermaid
 flowchart LR
@@ -89,7 +89,9 @@ flowchart LR
     click glossary href "https://github.com/SamirZebbouche/carlin/blob/main/docs/spec/details/glossary.md"
 ```
 
-Sections keep their number wherever they live: "section 8" means the files listed for 8.
+Sections keep their number wherever they live: "section 8" means the files listed for 8, and "see References"
+means section 16. The invariants of every section are stated in this file, under
+[founding invariants](#founding-invariants).
 
 | Section | File |
 |---|---|

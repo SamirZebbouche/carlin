@@ -24,7 +24,7 @@ another self (F1).
 
 ## Facts about the pilot
 
-> **Facts about the pilot live only in memory**: invariant [F18](../spec.md#facts-about-the-pilot).
+> **Facts about the pilot**: invariant [F18](../spec.md#facts-about-the-pilot).
 
 ## Waking thought
 

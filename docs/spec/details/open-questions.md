@@ -49,6 +49,7 @@ To be settled by the specification or decision record of the piece of work that 
   steers a night;
 - which French text-to-speech model reads the corrected answers, under which licence, with which voice, and
   whether it gives each word's timing itself;
+- how the morning exam catches a voice that copies the flat tone of the readings;
 - which test stands behind each trial a local judge rewards, for trials whose outcome no existing test
   checks;
 - which tasks Carlin delegates, to which sessions, and what it may send them;

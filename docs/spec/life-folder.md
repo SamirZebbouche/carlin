@@ -2,7 +2,7 @@
 
 Sections 10 and 13 of the [specification](../spec.md).
 
-> **The life folder never enters the repository**: invariant [F12](../spec.md#life-folder).
+> **What the life folder holds, and where it never goes**: invariant [F12](../spec.md#life-folder).
 
 The repository holds the code that runs Carlin, never a Carlin. The `.gitignore` excludes the `life/` folder
 and, as a safety net, weight and database files anywhere in a working copy. CI refuses any life folder file

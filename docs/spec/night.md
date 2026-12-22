@@ -40,8 +40,10 @@ weights (weight consolidation, section 10).
 **The voice learns too.** To make the voice evolve, the corrected answer, once its correction is confirmed
 (section 4), is read aloud by a French text-to-speech model, always with the same voice, with the timing of
 each word, which aligns the inner text, Moshi's inner monologue, with the sound. This reading is an **audio
-target**, in addition to the text target. The text-to-speech model runs on the pilot's machine, so the night
-stays sealed (F17). It only makes training material: Carlin itself still hears and speaks with one
+target**, in addition to the text target. The frame runs the text-to-speech model on the pilot's machine,
+frozen and out of Carlin's reach (F15): it adds the sound, and nothing else, to words Carlin already has, so
+the night stays sealed (F17). What validates the example is the confirmed correction behind the text, never
+the reading (F3). The readings stay in the life folder (F12). Carlin itself still hears and speaks with one
 speech-to-speech model (section 11).
 
 **Local judges.** During the night, small language models trained on the mentor's lessons serve as

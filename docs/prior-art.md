@@ -94,10 +94,9 @@ Worth taking:
   night](spec/night.md).
 - **The hash-fixed held-out split** for the morning exam, so exam material never leaks into training.
 - **The snapshot guard with checksums** before any weight change, for F7 in [the night](spec/night.md) and for
-  weight consolidation in [three horizons of
-  learning](spec/details/mixture-of-experts.md#weight-consolidation).
+  weight consolidation in [three horizons of learning](spec/architecture.md#three-horizons-of-learning).
 - **The journaled night with a crash policy per step**, so that a power cut, which the [off
-  switch](spec.md#identity-and-evolution) treats as a longer night, never leaves half-written state.
+  switch](spec/identity-and-evolution.md) treats as a longer night, never leaves half-written state.
 - **The scheduler as a pure, testable function** with vetoes, for when a night starts; in Carlin the
   [frame](spec.md#identity-and-evolution) owns that decision (F15).
 - **The GPU lease** between day and night, adapted to [where the experts
@@ -186,7 +185,7 @@ Worth taking:
 - **Wake on any word from the pilot, with bounded resumes** and explicit preconditions, for F8 in [the
   night](spec/night.md).
 - **Boot recovery with a persisted marker** of what the night stopped, for F7 and the [off
-  switch](spec.md#identity-and-evolution).
+  switch](spec/identity-and-evolution.md).
 - **The trainer offline, with the base and the exam mounted read-only**, as one concrete way to make the
   [frame](spec.md#identity-and-evolution) hold (F11, F15).
 - **A noise-aware gate**: paired bootstrap, reject on any regression beyond the noise or a fixed margin,

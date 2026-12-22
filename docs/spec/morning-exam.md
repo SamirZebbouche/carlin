@@ -33,6 +33,9 @@ else. The judge can hold a night back; it never validates a lesson (section 3). 
 morning exam, which Carlin cannot change (F11). Sending the exam, the answers and the excerpts to an outside
 model needs the pilot's agreement for that destination, revocable at any time (section 1).
 
+When the mentor's destination has no agreement, nobody can judge the exam: the night is rejected, and the logs
+give that reason.
+
 How the mentor scores: [the mentor in practice](details/mentor-in-practice.md). The game exam:
 [games](games.md).
 

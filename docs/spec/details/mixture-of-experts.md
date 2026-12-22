@@ -77,8 +77,7 @@ to be measured.
 **Weight consolidation.** Periodically, not every night, the adapters are folded into the weights: the 8-bit
 base is dequantised to 16 bits in RAM, the adapters are merged into it, and the result is quantised back to 8
 bits. The merged weights become the new frozen base, and the following nights train new adapters on top of
-it. Weight consolidation is a change like a night: it is adopted only if it passes the morning exam (F6), and
-the previous base and adapters are kept until it is (F7).
+it.
 
 ## How the experts specialise
 

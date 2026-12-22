@@ -2,7 +2,7 @@
 
 Section 10 of the [specification](../spec.md).
 
-> **Only the blank mixture of experts is ever published**: invariant [F19](../spec.md#publishing).
+> **What is published, and what never is**: invariant [F19](../spec.md#publishing).
 
 A published derivative of a known model can be tampered with and passed off as the original, as the
 PoisonGPT demonstration showed (see References). Four guarantees stand against that:

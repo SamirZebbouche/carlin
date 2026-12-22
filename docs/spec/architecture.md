@@ -38,6 +38,9 @@ same size. The nights are there to make it grow, and delegation covers what it c
 **These horizons describe what the model has learned, not who Carlin is.** Identity still lives in the memory
 (F9): weights, merged or not, can be rebuilt from the memory on a new model, never the other way round.
 
+Weight consolidation is a change like a night: it is adopted only if it passes the morning exam (F6), and the
+previous base and adapters are kept until it is (F7).
+
 How the adapters are folded into the weights: [weight
 consolidation](details/mixture-of-experts.md#weight-consolidation).
 
