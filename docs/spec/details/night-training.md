@@ -11,3 +11,8 @@ explicit decision (section 1).
 **Short night**: when a night's training does not fit in VRAM, it spills into RAM. The night still runs, more
 slowly, and digests fewer trials. The **number of trials digested** is measured every night and kept in the
 logs, so short nights show.
+
+**Choosing Carlin's voice.** The pilot prefers a female voice. Its licence must allow commercial use: CC0 or
+CC BY. In Kyutai's collection of text-to-speech voices (see References), that leaves out the voices taken from
+Expresso and EARS, both non-commercial. Moshi's own two voices, Moshiko and Moshika, are not in that
+collection, so neither can be Carlin's voice as it is: hence the retraining before the first night (section 8).

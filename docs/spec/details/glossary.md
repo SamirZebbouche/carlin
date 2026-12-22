@@ -65,6 +65,8 @@ Section 17 of the [specification](../../spec.md).
 - **Audio target**: a corrected answer, its correction confirmed, read aloud by a French text-to-speech
   model, always with the same voice, each word timed to align the inner monologue; what a night trains the
   voice on, in addition to the text target.
+- **Carlin's voice**: the single voice Carlin speaks with, chosen among the voices of the text-to-speech
+  model; Moshi is retrained on it once, before the first night. Its hearing is not tied to it.
 - **Text target**: the words of the corrected answer, what a night trains the inner monologue on.
 - **Trial**: one attempt during a night's reinforcement; a night is many trials, not a single pass.
 - **Logs**: the frame's records of nights, exams and measurements; not Carlin's memory.

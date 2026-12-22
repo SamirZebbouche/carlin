@@ -46,6 +46,13 @@ the night stays sealed (F17). What validates the example is the confirmed correc
 the reading (F3). The readings stay in the life folder (F12). Carlin itself still hears and speaks with one
 speech-to-speech model (section 11).
 
+**One voice, set before the first night.** Carlin has a single output voice, chosen among the voices of the
+text-to-speech model. Before the first night, Moshi is retrained once on that voice, so that Carlin's voice and
+the voice of the readings are the same, and Carlin's does not drift night after night. Only what Carlin says is
+tied to one voice: its hearing stays general, so the training data keep varied voices on the user's side. This
+retraining is Carlin's own: the published blank mixture of experts goes without it (F19), and the retrained
+weights stay in the life folder (F12).
+
 **Local judges.** During the night, small language models trained on the mentor's lessons serve as
 **local judges** for the adapters' training: they score the trials, so the night needs no outside model
 and stays sealed (F17). They are trained before the night and frozen during it, they sit in the frame, out
@@ -53,8 +60,8 @@ of Carlin's reach (F15), and they validate nothing: a trial they reward counts o
 behind it, so what the night trains on still rests on evidence (section 3), and only the morning exam
 decides whether the night is adopted (F6).
 
-How many trials a night digests on the hardware at hand: [the night's training in
-practice](details/night-training.md).
+How Carlin's voice is chosen, and how many trials a night digests on the hardware at hand: [the night's
+training in practice](details/night-training.md).
 
 ## The frame's side of the night
 
